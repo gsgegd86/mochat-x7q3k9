@@ -153,6 +153,18 @@
   const body=c.startsWith('__')?'':`<g filter="url(#sh)"><path d="${BLOB}" fill="url(#g1)"/></g><ellipse cx="52" cy="40" rx="28" ry="12" fill="#fff" opacity=".35" transform="rotate(-24 52 40)"/>`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g2}"/><stop offset="1" stop-color="${g1}"/></linearGradient><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1d0f6e" flood-opacity=".28"/></filter></defs>${body}${d[0]}</svg>`;
   return cache[id]='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)))};
+ /* per-emotion reactions: body class + overlay effects */
+ const EMO={happy:'e-happy',laugh:'e-laugh',love:'e-love',heart:'e-love',kiss:'e-love',cry:'e-cry',angry:'e-angry',wow:'e-wow',thumb:'e-thumb',ok:'e-thumb',sleepy:'e-sleep',moon:'e-sleep',party:'e-party',fire:'e-fire',shy:'e-shy',clap:'e-clap',star:'e-star',rocket:'e-rocket',think:'e-think'};
+ const FX={
+  laugh:'<circle class="d1" cx="34" cy="88" r="5" fill="#4cc9f0"/><circle class="d2" cx="126" cy="88" r="5" fill="#4cc9f0"/><circle class="d3" cx="26" cy="72" r="4" fill="#4cc9f0"/>',
+  cry:'<path class="d1" d="M58 88c-5 8-8 12 0 17 8-5 5-9 0-17z" fill="#4cc9f0"/><path class="d2" d="M102 88c-5 8-8 12 0 17 8-5 5-9 0-17z" fill="#4cc9f0"/><path class="d3" d="M80 92c-4 6-6 10 0 14 6-4 4-8 0-14z" fill="#74d3f7"/>',
+  love:'<g transform="translate(112,44)"><path class="d1" d="M0 0c-6-5-8-9-4-12 2-2 5-1 4 2 0-3 2-4 4-2 4 3 2 7-4 12z" fill="#ff5fa2"/></g><g transform="translate(30,58)"><path class="d2" d="M0 0c-5-4-6-7-3-9 2-2 4-1 3 1 0-2 1-3 3-1 3 2 1 5-3 9z" fill="#ff8fb8"/></g><g transform="translate(126,76)"><path class="d3" d="M0 0c-4-3-5-6-2-8 1-1 3-1 2 1 0-2 1-2 2-1 2 2 1 4-2 8z" fill="#ff5fa2"/></g>',
+  angry:'<g transform="translate(44,24)"><circle class="d1" r="7" fill="#9aa4c0"/></g><g transform="translate(80,14)"><circle class="d2" r="6" fill="#9aa4c0"/></g><g transform="translate(116,24)"><circle class="d3" r="7" fill="#9aa4c0"/></g>',
+  wow:'<g transform="translate(128,26)"><path class="d1" d="M0 0v16" stroke="#ffb300" stroke-width="8" stroke-linecap="round"/><circle class="d2" cx="0" cy="28" r="5" fill="#ffb300"/></g><g transform="translate(30,44)"><path class="d3" d="M0 -8l2.5 5.5L8 0 2.5 2.5 0 8-2.5 2.5-8 0-2.5-5.5z" fill="#ffd43b"/></g>',
+  thumb:'<g transform="translate(122,40)"><path class="d1" d="M0 -9l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#ffd43b"/></g><g transform="translate(34,52)"><path class="d2" d="M0 -6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffd43b"/></g>',
+  party:'<circle class="d1" cx="30" cy="30" r="4" fill="#ff5fa2"/><circle class="d2" cx="130" cy="26" r="4" fill="#12b886"/><rect class="d3" x="126" y="58" width="7" height="7" rx="2" fill="#ffd43b"/>',
+  fire:'<circle class="d1" cx="52" cy="46" r="3" fill="#ffe066"/><circle class="d2" cx="110" cy="36" r="2.5" fill="#ff922b"/><circle class="d3" cx="80" cy="26" r="2.5" fill="#ffe066"/>'
+ };
  let un=0;
  window.mcStickerEl=function(id,cls){
   const d=E[id];if(!d)return h('div',{class:'big'},'');
@@ -160,8 +172,9 @@
   const u='g'+(++un);
   const body=c.startsWith('__')?'':`<g filter="url(#s${u})"><path d="${BLOB}" fill="url(#${u})"/></g><ellipse cx="52" cy="40" rx="28" ry="12" fill="#fff" opacity=".35" transform="rotate(-24 52 40)"/>`;
   const parts=(d[0]||'').replace(/url\(#g1\)/g,'url(#'+u+')').replace(/url\(#sh\)/g,'url(#s'+u+')').replace(/<circle ([^>]*?)fill="#2d2250"([^>]*?)\/>/g,'<g class="eyes"><circle $1fill="#2d2250"$2/></g>');
-  const idx=MC_STICKERS.indexOf(id),v='b'+(idx%3+1);
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" class="mcs"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g2}"/><stop offset="1" stop-color="${g1}"/></linearGradient><filter id="s${u}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1d0f6e" flood-opacity=".28"/></filter></defs>${body}${parts}</svg>`;
+  const idx=MC_STICKERS.indexOf(id),v=EMO[id]||('b'+(idx%3+1));
+  const fx=FX[id]?'<g class="fx">'+FX[id]+'</g>':'';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" class="mcs"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g2}"/><stop offset="1" stop-color="${g1}"/></linearGradient><filter id="s${u}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1d0f6e" flood-opacity=".28"/></filter></defs><g class="mcb">${body}${parts}</g>${fx}</svg>`;
   const w=document.createElement('div');w.className='mcst '+v+(cls?' '+cls:'');w.style.setProperty('--d',(-(idx%7)*0.37).toFixed(2)+'s');w.innerHTML=svg;return w};
  const _ss=window.stickerSheet;
  window.stickerSheet=function(cid,stkI){

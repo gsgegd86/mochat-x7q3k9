@@ -125,3 +125,74 @@
 .aith .dots i:nth-child(3){animation-delay:.4s}
 .aithlbl{font-size:12.5px;opacity:.8}
 @keyframes aib{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:.95;transform:translateY(-3px)}}
+
+/* ===== v6: per-emotion sticker reactions (body + face movement) ===== */
+.mcst .mcb{transform-box:fill-box;transform-origin:50% 92%}
+.mcst .fx .d1,.mcst .fx .d2,.mcst .fx .d3{opacity:0}
+.mcst.e-happy .mcb{animation:mcbob 2.4s ease-in-out infinite}
+.mcst.e-think .mcb{animation:mcwig 3.2s ease-in-out infinite}
+.mcst.e-star .mcb{animation:mctwinkle 2.6s ease-in-out infinite}
+.mcst.e-rocket .mcb{animation:mcrocket 1.6s ease-in-out infinite}
+.mcst.e-clap .mcb{animation:mcclap .5s ease-in-out infinite}
+.mcst.e-laugh .mcb{animation:mclaugh .62s ease-in-out infinite}
+.mcst.e-laugh .eyes{animation:mcsquint .62s ease-in-out infinite}
+.mcst.e-laugh .fx .d1,.mcst.e-laugh .fx .d2,.mcst.e-laugh .fx .d3{animation:mctear 1.05s ease-out infinite}
+.mcst.e-laugh .fx .d2{animation-delay:.35s}
+.mcst.e-laugh .fx .d3{animation-delay:.65s}
+.mcst.e-cry .mcb{animation:mccry 2.6s ease-in-out infinite}
+.mcst.e-cry .eyes{animation:mcsquint 2.6s ease-in-out infinite}
+.mcst.e-cry .fx .d1,.mcst.e-cry .fx .d2,.mcst.e-cry .fx .d3{animation:mcdrop 1.6s linear infinite}
+.mcst.e-cry .fx .d2{animation-delay:.8s}
+.mcst.e-cry .fx .d3{animation-delay:.35s}
+.mcst.e-love .mcb{animation:mclove 1.2s ease-in-out infinite}
+.mcst.e-love .eyes{animation:mcloveEyes 1.2s ease-in-out infinite}
+.mcst.e-love .fx .d1,.mcst.e-love .fx .d2,.mcst.e-love .fx .d3{animation:mcfloat 2.4s ease-out infinite}
+.mcst.e-love .fx .d2{animation-delay:.8s}
+.mcst.e-love .fx .d3{animation-delay:1.6s}
+.mcst.e-angry .mcb{animation:mcangry .3s ease-in-out infinite}
+.mcst.e-angry .eyes{animation:mcnarrow .3s ease-in-out infinite}
+.mcst.e-angry .fx .d1,.mcst.e-angry .fx .d2,.mcst.e-angry .fx .d3{animation:mcsteam 1.4s ease-out infinite}
+.mcst.e-angry .fx .d2{animation-delay:.45s}
+.mcst.e-angry .fx .d3{animation-delay:.9s}
+.mcst.e-wow .mcb{animation:mcwow 2s cubic-bezier(.3,1.4,.4,1) infinite}
+.mcst.e-wow .eyes{animation:mcwiden 2s ease-in-out infinite}
+.mcst.e-wow .fx .d1,.mcst.e-wow .fx .d2{animation:mcbang 2s ease-out infinite}
+.mcst.e-wow .fx .d3{animation:mcspark 2s ease-out infinite}
+.mcst.e-thumb .mcb{animation:mcthumb 1.1s ease-in-out infinite}
+.mcst.e-thumb .fx .d1{animation:mcspark 1.6s ease-out infinite}
+.mcst.e-thumb .fx .d2{animation:mcspark 1.6s ease-out infinite;animation-delay:.8s}
+.mcst.e-sleep .mcb{animation:mcbreathe 3.8s ease-in-out infinite}
+.mcst.e-party .mcb{animation:mcbob 1.8s ease-in-out infinite}
+.mcst.e-party .fx .d1,.mcst.e-party .fx .d2,.mcst.e-party .fx .d3{animation:mcconf 1.8s linear infinite}
+.mcst.e-party .fx .d2{animation-delay:.6s}
+.mcst.e-party .fx .d3{animation-delay:1.2s}
+.mcst.e-fire .mcb{animation:mcflick .7s ease-in-out infinite}
+.mcst.e-fire .fx .d1,.mcst.e-fire .fx .d2,.mcst.e-fire .fx .d3{animation:mcember 1.5s ease-out infinite}
+.mcst.e-fire .fx .d2{animation-delay:.5s}
+.mcst.e-fire .fx .d3{animation-delay:1s}
+.mcst.e-shy .mcb{animation:mcshy 2.8s ease-in-out infinite}
+@keyframes mclaugh{0%,100%{transform:translateY(0) rotate(-3deg) scale(1,1)}25%{transform:translateY(-9px) rotate(4deg) scale(1.04,.96)}50%{transform:translateY(0) rotate(-2deg) scale(.97,1.03)}75%{transform:translateY(-5px) rotate(3deg) scale(1.03,.97)}}
+@keyframes mcsquint{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.5)}}
+@keyframes mctear{0%{opacity:0;transform:translate(0,0) scale(.5)}18%{opacity:1}100%{opacity:0;transform:translate(12px,30px) scale(.9)}}
+@keyframes mccry{0%,100%{transform:translateY(0) rotate(0) scale(1,1)}28%{transform:translateY(4px) rotate(-1.6deg) scale(.985,1.02)}58%{transform:translateY(1px) rotate(1.6deg) scale(1.01,.99)}}
+@keyframes mcdrop{0%{opacity:0;transform:translateY(-6px) scale(.6)}14%{opacity:1}78%{opacity:.9;transform:translateY(30px) scale(1)}100%{opacity:0;transform:translateY(36px) scale(.8)}}
+@keyframes mclove{0%,100%{transform:scale(1)}16%{transform:scale(1.08)}34%{transform:scale(.975)}52%{transform:scale(1.045)}}
+@keyframes mcloveEyes{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+@keyframes mcfloat{0%{opacity:0;transform:translateY(8px) scale(.4)}22%{opacity:1;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-36px) scale(.65)}}
+@keyframes mcangry{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-4px) rotate(-1.6deg)}40%{transform:translateX(4px) rotate(1.6deg)}60%{transform:translateX(-3px) rotate(-1deg)}80%{transform:translateX(3px) rotate(1deg)}}
+@keyframes mcnarrow{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(.45)}}
+@keyframes mcsteam{0%{opacity:0;transform:translate(0,6px) scale(.5)}28%{opacity:.9}100%{opacity:0;transform:translate(5px,-30px) scale(1.35)}}
+@keyframes mcwow{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(3px) scale(1.1,.88)}30%{transform:translateY(-18px) scale(.94,1.08)}50%{transform:translateY(0) scale(1.06,.93)}64%{transform:translateY(-4px) scale(1,1)}}
+@keyframes mcwiden{0%,100%{transform:scale(1)}28%{transform:scale(1.22)}60%{transform:scale(1.1)}}
+@keyframes mcbang{0%{opacity:0;transform:translateY(8px) scale(.5)}22%{opacity:1;transform:translateY(-6px) scale(1)}72%{opacity:1;transform:translateY(-8px) scale(1.02)}100%{opacity:0;transform:translateY(-12px) scale(1.06)}}
+@keyframes mcthumb{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(5deg) translateY(-6px)}}
+@keyframes mcspark{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1;transform:scale(1.15) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(100deg)}}
+@keyframes mcbreathe{0%,100%{transform:scale(1,1) translateY(0)}50%{transform:scale(1.02,1.05) translateY(-2px)}}
+@keyframes mcconf{0%{opacity:0;transform:translateY(-12px) rotate(0)}18%{opacity:1}100%{opacity:0;transform:translateY(44px) rotate(200deg)}}
+@keyframes mcflick{0%,100%{transform:scale(1,1) translateY(0)}50%{transform:scale(1.05,.96) translateY(-4px)}}
+@keyframes mcember{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translateY(-32px) scale(.4)}}
+@keyframes mcshy{0%,100%{transform:scale(1)}50%{transform:scale(.97,1.01) translateY(2px)}}
+@keyframes mcclap{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
+@keyframes mctwinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.09) rotate(5deg)}}
+@keyframes mcrocket{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.mcst .mcb,.mcst .fx .d1,.mcst .fx .d2,.mcst .fx .d3{animation:none!important}}
