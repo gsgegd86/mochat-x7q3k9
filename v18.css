@@ -49,3 +49,7 @@
  #app:not(.mc-wide){max-width:1040px;height:calc(100dvh - 28px)}
  .msg{max-width:60%}
 }
+
+/* v30 fix: keep the + button above the bottom nav so it never covers a tab */
+.fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+@media (min-width:860px){.fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}}
