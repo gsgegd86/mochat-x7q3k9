@@ -21,8 +21,9 @@ const hue=s=>{let x=0;for(const c of s||'?')x=(x*31+c.charCodeAt(0))%360;return 
 function av(p,cls=''){p=p||{};const n=(p.name||p.username||'?').trim();const e=h('div',{class:'av '+cls});if(p.avatar_url)e.style.backgroundImage=`url("${p.avatar_url}")`;else{e.style.background=`linear-gradient(135deg,hsl(${hue(n)} 70% 60%),hsl(${(hue(n)+50)%360} 70% 55%))`;e.textContent=[...n][0]||'?'}return e}
 function conv(cid){return S.convs[cid]}
 function other(cid){const m=(S.members[cid]||[]).find(x=>x.user_id!==S.me.id);return m&&S.profiles[m.user_id]}
-function title(cid){const c=conv(cid);if(c.is_group)return c.title||'مجموعة';const o=other(cid);return o?(o.name||o.username):'...'}
-function cAv(cid,cls){const c=conv(cid);return c.is_group?av({name:c.title,avatar_url:c.avatar_url},cls):av(other(cid),cls)}
+function isSaved(cid){const c=conv(cid);return !!c&&!c.is_group&&c.title==='__saved__'}
+function title(cid){const c=conv(cid);if(isSaved(cid))return '🔖 رسائلي المحفوظة';if(c.is_group)return c.title||'مجموعة';const o=other(cid);return o?(o.name||o.username):'...'}
+function cAv(cid,cls){const c=conv(cid);if(isSaved(cid))return av({name:'🔖'},cls);return c.is_group?av({name:c.title,avatar_url:c.avatar_url},cls):av(other(cid),cls)}
 const iAmOnline=p=>p&&!p.hide_last_seen&&Date.now()-T(p.last_seen)<120000;
 function seenTxt(p){if(!p||p.hide_last_seen)return '';if(iAmOnline(p))return 'متصل الآن';return 'آخر ظهور '+dayLbl(p.last_seen)+' '+tm(p.last_seen)}
 function vis(cid){const hid=S.hidden;const now=Date.now();return(S.msgs[cid]||[]).filter(m=>!hid.has(m.id)&&(!m.expires_at||T(m.expires_at)>now))}
@@ -87,14 +88,21 @@ function startRealtime(){
   if(p.eventType==='UPDATE'){const a=S.members[p.new.conversation_id];if(a){const i=a.findIndex(x=>x.user_id===p.new.user_id);if(i>=0)a[i]=p.new;refreshView()}}
   else{await loadAll();refreshView()}})
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversations'},p=>{if(S.convs[p.new.id]){Object.assign(S.convs[p.new.id],p.new);refreshView()}})
- .on('broadcast',{event:'typing'},({payload})=>{if(payload.uid===S.me.id)return;S.typing[payload.cid]=Date.now();refreshView();setTimeout(refreshView,3200)})
+ .on('broadcast',{event:'typing'},({payload})=>{if(payload.uid===S.me.id)return;S.typing[payload.cid]=Date.now();(S.typingK=S.typingK||{})[payload.cid]=payload.k||'';refreshView();setTimeout(refreshView,3200)})
  .subscribe();
+ startTypingChannel();
 }
-function sendTyping(cid){if(rt&&Date.now()-(sendTyping.t||0)>2000){sendTyping.t=Date.now();rt.send({type:'broadcast',event:'typing',payload:{cid,uid:S.me.id}})}}
+let tch;
+function startTypingChannel(){
+ if(tch)sb.removeChannel(tch);
+ tch=sb.channel('typing-shared',{config:{broadcast:{self:false}}});
+ tch.on('broadcast',{event:'typing'},({payload})=>{if(!payload||!payload.cid||payload.uid===S.me.id)return;S.typing[payload.cid]=Date.now();(S.typingK=S.typingK||{})[payload.cid]=payload.k||'';refreshView();setTimeout(refreshView,3200)}).subscribe();
+}
+function sendTyping(cid,k){if(tch&&Date.now()-(sendTyping.t||0)>(k?1000:2000)){sendTyping.t=Date.now();tch.send({type:'broadcast',event:'typing',payload:{cid,uid:S.me.id,k:k||''}})}}
 function refreshView(){const r=(location.hash.slice(1)||'/');if(r.startsWith('/c/'))renderMsgs();else if(r==='/'||r==='')renderList(true);else if(r.startsWith('/info/'))route()}
 function notify(m){
  const c=conv(m.conversation_id),mine=(m.mentions||[]).includes(S.me.id);
- if(S.myMem[m.conversation_id].muted&&!mine)return;
+ if(isMuted(S.myMem[m.conversation_id])&&!mine)return;
  if(S.settings.dnd)return;
  if(S.settings.mentionsOnly&&c.is_group&&!mine)return;
  if(S.cur.cid===m.conversation_id&&!document.hidden)return;
@@ -125,7 +133,7 @@ function restoreQueued(){S.queue.forEach(r=>{if(S.convs[r.conversation_id]&&!(S.
 /* ---------- media ---------- */
 async function upload(blob,ext,type){const path=`${S.me.id}/${Date.now()}-${crypto.randomUUID().slice(0,8)}.${ext}`;const{error}=await sb.storage.from('media').upload(path,blob,{contentType:type});if(error){toast('فشل الرفع: '+error.message);return null}return sb.storage.from('media').getPublicUrl(path).data.publicUrl}
 function compress(file,max,q){return new Promise(res=>{if(file.type==='image/gif')return res(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||file),'image/jpeg',q)};im.onerror=()=>res(file);im.src=URL.createObjectURL(file)})}
-async function sendImage(cid,file){toast('جاري رفع الصورة...');const ds=S.settings.datasaver;const b=await compress(file,ds?800:1280,ds?.5:.75);const gif=file.type==='image/gif';const url=await upload(b,gif?'gif':'jpg',gif?'image/gif':'image/jpeg');if(url)sendMsg(cid,{kind:'image',media_url:url,body:''})}
+async function sendImage(cid,file,alb){toast('جاري رفع الصورة...');const ds=S.settings.datasaver;const b=await compress(file,ds?800:1280,ds?.5:.75);const gif=file.type==='image/gif';const url=await upload(b,gif?'gif':'jpg',gif?'image/gif':'image/jpeg');if(url)sendMsg(cid,{kind:'image',media_url:url,body:alb||''})}
 function stickerFromImage(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.beginPath();x.roundRect(8,8,496,496,90);x.clip();const k=Math.max(512/im.width,512/im.height);x.drawImage(im,(512-im.width*k)/2,(512-im.height*k)/2,im.width*k,im.height*k);x.strokeStyle='#fff';x.lineWidth=14;x.stroke();c.toBlob(res,'image/png')};im.src=URL.createObjectURL(file)})}
 const Rec={};
 async function recStart(){try{Rec.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{toast('محتاج إذن المايك');return false}
@@ -223,7 +231,7 @@ function renderList(soft){
  ids.sort((a,b)=>(S.myMem[b].pinned-S.myMem[a].pinned)||(T((lastMsg(b)||conv(b)).created_at)-T((lastMsg(a)||conv(a)).created_at)));
  const list=h('div',{id:'clist'},ids.length?ids.map(cid=>{const l=lastMsg(cid),u=unread(cid),mm=S.myMem[cid];
   return h('div',{class:'row glass',onclick:()=>go('/c/'+cid),'data-cid':cid},cAv(cid),h('div',{class:'grow'},h('div',{class:'t'},(mm.pinned?'📌 ':'')+title(cid)),h('div',{class:'s'},l&&l.sender_id===S.me.id&&!l.deleted_for_all&&l.kind!=='system'?tick(l,cid):'',' ',preview(l))),
-   h('div',{class:'meta'},h('span',null,l?tm(l.created_at):''),h('span',null,mm.muted?'🔇':''),u>0&&h('span',{class:'badge'},u)))}):h('div',{class:'note',style:{textAlign:'center',marginTop:'60px'}},'مفيش محادثات لسه. دوس + وابدأ شات.'));
+   h('div',{class:'meta'},h('span',null,l?tm(l.created_at):''),h('span',null,isMuted(mm)?'🔇':''),u>0&&h('span',{class:'badge'},u)))}):h('div',{class:'note',style:{textAlign:'center',marginTop:'60px'}},'مفيش محادثات لسه. دوس + وابدأ شات.'));
  if(soft){$('#clist').replaceWith(list);return}
  const s=h('input',{class:'inp search',placeholder:'🔍 ابحث',value:S.cur.q||'',id:'q',oninput:e=>{S.cur.q=e.target.value;renderListBody()}});
  const chip=(k,l)=>h('button',{class:'chip'+(filt===k?' on':''),onclick:()=>{S.cur.filter=k;renderList()}},l);
@@ -241,20 +249,28 @@ function renderChat(cid){
  mount(!navigator.onLine&&h('div',{class:'off'},'أنت أوفلاين. الرسائل هتتبعت لما النت يرجع'),head,h('div',{id:'pinbox'}),h('div',{id:'sbar'}),c.disappearing_secs&&h('div',{class:'banner glass'},'⏳ الرسائل بتختفي بعد '+disLbl(c.disappearing_secs)),h('div',{class:'chat'},h('div',{class:'msgs',id:'msgs'}),h('div',{id:'replybox'}),h('div',{id:'mentions',class:'tabs'}),h('div',{id:'comp'})));
  buildComposer();renderMsgs(true);markRead(cid).then(()=>renderMsgs());
 }
+function msgBy(el,cid){const id=el&&el.getAttribute&&el.getAttribute('data-mid');if(!id)return null;return (S.msgs[cid]||[]).find(x=>x.id===id)}
+function albumize(box,cid){const kids=[...box.children];let i=0;
+ while(i<kids.length){const m=msgBy(kids[i],cid);
+  if(m&&m.kind==='image'&&(m.body||'').startsWith('album:')){const tag=m.body;const grp=[kids[i]];let j=i+1;
+   while(j<kids.length){const m2=msgBy(kids[j],cid);if(m2&&m2.kind==='image'&&m2.body===tag){grp.push(kids[j]);j++}else break}
+   if(grp.length>1){const w=document.createElement('div');w.className='album '+(grp[0].classList.contains('me')?'me':'ot');box.insertBefore(w,grp[0]);grp.forEach(g=>{g.classList.add('alb');w.append(g)});i=j;continue}}
+  i++}}
 const disLbl=s=>s>=604800?'أسبوع':s>=86400?'يوم':s>=3600?'ساعة':'دقيقة';
 function renderMsgs(first){
  const cid=S.cur.cid;const box=$('#msgs');if(!box||!conv(cid))return;
  const c=conv(cid);const nearBottom=first||box.scrollHeight-box.scrollTop-box.clientHeight<140;
- const sub=$('#sub');if(sub){const typ=Date.now()-(S.typing[cid]||0)<3000;sub.textContent=typ?'بيكتب...':c.is_group?(S.members[cid]||[]).length+' أعضاء':seenTxt(other(cid))}
+ const sub=$('#sub');if(sub){const typ=Date.now()-(S.typing[cid]||0)<3000;sub.textContent=typ?((S.typingK||{})[cid]==='rec'?'🎤 بيسجل رسالة صوتية...':'بيكتب...'):c.is_group?(S.members[cid]||[]).length+' أعضاء':seenTxt(other(cid))}
  const pb=$('#pinbox');if(pb){pb.replaceChildren();const pm=c.pinned_message_id&&(S.msgs[cid]||[]).find(m=>m.id===c.pinned_message_id);if(pm)pb.append(h('div',{class:'pin glass',onclick:()=>{const e=$('[data-mid="'+pm.id+'"]');e&&e.scrollIntoView({behavior:'smooth',block:'center'})}},'📌 ',h('span',{style:{flex:1,overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}},preview(pm))))}
- box.style.background=WALLS[S.settings.wall]||'';
+ {const cw=window.chatLook?chatLook(cid):{};box.style.background=WALLS[cw.wall!=null?cw.wall:S.settings.wall]||'';box.style.setProperty('--me1',cw.a1||'');box.style.setProperty('--me2',cw.a2||'');if(!cw.a1){box.style.removeProperty('--me1');box.style.removeProperty('--me2')}}
  const els=[];let lastDay='';
  for(const m of vis(cid).filter(findFilter)){
   const d=dayLbl(m.created_at);if(d!==lastDay){lastDay=d;els.push(h('div',{class:'day glass'},d))}
   if(m.kind==='system'){els.push(h('div',{class:'sysm'},m.body));continue}
   els.push(msgEl(m,cid));
  }
- box.replaceChildren(...els);if(nearBottom){box.scrollTop=box.scrollHeight;box.querySelectorAll('img,video').forEach(i=>{if(!i.complete)i.addEventListener('load',()=>{box.scrollTop=box.scrollHeight},{once:true})});setTimeout(()=>{box.scrollTop=box.scrollHeight},350)}
+ box.replaceChildren(...els);try{albumize(box,cid)}catch(e){}
+ if(nearBottom){box.scrollTop=box.scrollHeight;box.querySelectorAll('img,video').forEach(i=>{if(!i.complete)i.addEventListener('load',()=>{box.scrollTop=box.scrollHeight},{once:true})});setTimeout(()=>{box.scrollTop=box.scrollHeight},350)}
 }
 function bodyEl(t,m){const mem=(S.members[m.conversation_id]||[]).map(x=>S.profiles[x.user_id]).filter(Boolean);return t.split(/(@[A-Za-z0-9_]+)/).map(p=>p.startsWith('@')&&mem.some(x=>x.username===p.slice(1).toLowerCase())?h('span',{class:'mention'},p):p)}
 function msgEl(m,cid){
@@ -267,7 +283,7 @@ function msgEl(m,cid){
  if(m.deleted_for_all)e.append(h('i',null,'🚫 تم حذف الرسالة'));
  else if(m.view_once||m.kind==='file'||m.kind==='video')e.append(extraBody(m,cid));
  else if(m.kind==='image')e.append(h('img',{class:'pic',src:m.media_url,loading:'lazy',onclick:ev=>{ev.stopPropagation();window.open(m.media_url)}}));
- else if(m.kind==='sticker')e.append(m.media_url?h('img',{src:m.media_url}):h('div',{class:'big'},m.body));
+ else if(m.kind==='sticker')e.append(m.media_url?h('img',{src:m.media_url}):(m.body||'').startsWith('mc:')&&window.mcSticker?h('img',{src:mcSticker(m.body.slice(3)),class:'mcst'}):h('div',{class:'big'},m.body));
  else if(m.kind==='voice')e.append(voiceEl(m));
  else e.append(h('span',null,bodyEl(m.body,m)));
  const rx=S.reacts[m.id]||[];if(rx.length&&!m.deleted_for_all){const g={};rx.forEach(r=>g[r.emoji]=(g[r.emoji]||0)+1);e.append(h('div',{class:'rx'},Object.entries(g).map(([k,v])=>h('span',null,k+(v>1?' '+v:'')))))}
@@ -319,7 +335,7 @@ function buildComposer(){
  if(blocked){box.replaceChildren(h('div',{class:'comp glass',style:{justifyContent:'center'}},h('button',{class:'chip',onclick:async()=>{await sb.from('blocks').delete().eq('blocked_id',other(cid).id);S.blocks.delete(other(cid).id);buildComposer()}},'محظور. دوس لإلغاء الحظر')));return}
  const ta=h('textarea',{rows:1,placeholder:'اكتب رسالة',id:'ta'});
  const sendB=h('button',{class:'send',id:'sendb','aria-label':'إرسال'},'➤'),mic=h('button',{class:'send',id:'mic','aria-label':'تسجيل صوت'},'🎤');
- const fileI=h('input',{type:'file',accept:'image/*',style:{display:'none'},onchange:e=>{const f=e.target.files[0];if(f)sendImage(cid,f);e.target.value=''}});
+ const fileI=h('input',{type:'file',accept:'image/*',multiple:true,style:{display:'none'},onchange:async e=>{const fs=[...e.target.files].slice(0,10);e.target.value='';const alb=fs.length>1?('album:'+crypto.randomUUID().slice(0,8)):'';for(const f of fs)await sendImage(cid,f,alb)}});
  const stkI=h('input',{type:'file',accept:'image/*',style:{display:'none'},onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=await stickerFromImage(f);const u=await upload(b,'png','image/png');if(u)sendMsg(cid,{kind:'sticker',media_url:u})}});
  const swap=()=>{const has=ta.value.trim().length>0;sendB.style.display=has?'':'none';mic.style.display=has?'none':''};
  ta.oninput=()=>{ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px';swap();sendTyping(cid);mentionHints(ta)};
@@ -353,7 +369,7 @@ function viewInfo(cid){
  const kids=[topbar(c.is_group?'معلومات المجموعة':'معلومات الشات',{back:'/c/'+cid}),h('div',{class:'scroll'},
   h('div',{class:'card glass',style:{textAlign:'center'}},h('div',{style:{display:'flex',justifyContent:'center'}},cAv(cid,'lg')),h('h2',null,title(cid)),c.is_group?h('div',{class:'note'},(S.members[cid]||[]).length+' أعضاء'):h('div',null,h('div',{class:'note'},'@'+o?.username),o?.phone&&h('div',{class:'note',dir:'ltr'},o.phone+' (غير مؤكد)'),o?.bio&&h('div',null,o.bio))),
   c.is_group&&isAdm&&srow('✏️','تغيير اسم المجموعة','',h('span'),async()=>{const n=prompt('اسم المجموعة',c.title);if(n){await sb.from('conversations').update({title:n}).eq('id',cid);c.title=n;route()}}),
-  srow('🔔','كتم الإشعارات','',sw(mm.muted,async v=>{mm.muted=v;await sb.from('members').update({muted:v}).eq('conversation_id',cid).eq('user_id',S.me.id)})),
+  srow('🔔','كتم الإشعارات',muteLbl(mm),h('span'),()=>muteSheet(cid)),
   srow('🗄️','أرشفة الشات','',sw(!!mm.archived,async v=>{mm.archived=v;await sb.from('members').update({archived:v}).eq('conversation_id',cid).eq('user_id',S.me.id)})),
   srow('📞','مكالمات','قريبًا',h('span'),()=>toast('المكالمات قريبًا')),
   srow('📌','تثبيت الشات في القايمة','',sw(mm.pinned,async v=>{mm.pinned=v;await sb.from('members').update({pinned:v}).eq('conversation_id',cid).eq('user_id',S.me.id)})),

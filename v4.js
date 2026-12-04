@@ -98,7 +98,7 @@ async function openEditor(file,title){
  })}
 window.openEditor=openEditor;
 const _sendImage=window.sendImage;
-window.sendImage=async function(cid,file){if(file.type==='image/gif')return _sendImage(cid,file);const f=await openEditor(file,'تعديل الصورة');if(!f)return;return _sendImage(cid,f)};
+window.sendImage=async function(cid,file,alb){if(file.type==='image/gif'||alb)return _sendImage(cid,file,alb);const f=await openEditor(file,'تعديل الصورة');if(!f)return;return _sendImage(cid,f)};
 const _sendOnce=window.sendOnceImage;
 window.sendOnceImage=async function(cid,file){const f=await openEditor(file,'صورة لمرة واحدة');if(!f)return;return _sendOnce(cid,f)};
 
@@ -185,4 +185,25 @@ window.attachSheet=function(cid,fileI){_as(cid,fileI);const g=document.querySele
  if(o)o.after(b);else g.append(b)};
 
 window.addEventListener('hashchange',()=>{if(/^#\/c\//.test(location.hash))$$('.inst').forEach(x=>x.remove())});
+})();
+
+/* ===== native (APK) push via FCM ===== */
+(function(){
+ const C=window.Capacitor;const native=C&&C.isNativePlatform&&C.isNativePlatform();if(!native)return;
+ const PN=C.Plugins&&C.Plugins.PushNotifications;if(!PN)return;
+ let started=false;
+ async function reg(){
+  if(started||!window.S||!S.me)return;started=true;
+  try{
+   PN.addListener('registration',async t=>{try{await sb.from('push_tokens').upsert({user_id:S.me.id,token:t.value,platform:'android'},{onConflict:'token'});localStorage.setItem('mc_fcm',t.value)}catch(e){}});
+   PN.addListener('registrationError',e=>console.log('fcm reg error',JSON.stringify(e)));
+   PN.addListener('pushNotificationActionPerformed',a=>{const cid=a.notification&&a.notification.data&&a.notification.data.cid;if(cid)location.hash='/c/'+cid});
+   let p=await PN.checkPermissions();
+   if(p.receive!=='granted')p=await PN.requestPermissions();
+   if(p.receive==='granted'){try{await PN.createChannel({id:'msgs',name:'الرسائل',description:'رسائل Mo Chat',importance:5,visibility:1,vibration:true})}catch(e){}await PN.register()}
+  }catch(e){console.log('fcm',e&&e.message)}
+ }
+ const _b=window.boot;
+ window.boot=async function(){await _b.apply(this,arguments);if(window.S&&S.me)setTimeout(reg,2500)};
+ window.mcPushNativeOff=async function(){const t=localStorage.getItem('mc_fcm');if(t){try{await sb.from('push_tokens').delete().eq('token',t)}catch(e){}}};
 })();

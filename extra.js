@@ -171,7 +171,7 @@ window.renderList=function(soft){
  const list=h('div',{id:'clist'},ids.length?ids.map(cid=>{const l=lastMsg(cid),u=unread(cid),mm=S.myMem[cid];
   const hit=q.length>1&&!title(cid).toLowerCase().includes(q)?vis(cid).filter(m=>(m.body||'').toLowerCase().includes(q)).pop():null;
   return h('div',{class:'row glass',onclick:()=>go('/c/'+cid),'data-cid':cid},cAv(cid),h('div',{class:'grow'},h('div',{class:'t'},(mm.pinned?'📌 ':'')+title(cid)),h('div',{class:'s'},hit?('🔍 '+hit.body):[l&&l.sender_id===S.me.id&&!l.deleted_for_all&&l.kind!=='system'?tick(l,cid):'',' ',preview(l)])),
-   h('div',{class:'meta'},h('span',null,l?tm(l.created_at):''),h('span',null,mm.muted?'🔇':''),u>0&&h('span',{class:'badge'},u)))}):h('div',{class:'note',style:{textAlign:'center',marginTop:'60px'}},filt==='archived'?'الأرشيف فاضي':'مفيش محادثات لسه. دوس + وابدأ شات.'));
+   h('div',{class:'meta'},h('span',null,l?tm(l.created_at):''),h('span',null,isMuted(mm)?'🔇':''),u>0&&h('span',{class:'badge'},u)))}):h('div',{class:'note',style:{textAlign:'center',marginTop:'60px'}},filt==='archived'?'الأرشيف فاضي':'مفيش محادثات لسه. دوس + وابدأ شات.'));
  if(soft){$('#clist').replaceWith(list);const st=$('#strip');if(st)st.replaceWith(storyStrip());return}
  const s=h('input',{class:'inp search',placeholder:'🔍 ابحث في المحادثات والرسائل',value:S.cur.q||'',id:'q',oninput:e=>{S.cur.q=e.target.value;renderList(true)}});
  const chip=(k,l)=>h('button',{class:'chip'+(filt===k?' on':''),onclick:()=>{S.cur.filter=k;renderList()}},l);

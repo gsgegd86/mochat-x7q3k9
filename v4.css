@@ -88,3 +88,12 @@
 @keyframes mcpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
 #clist .row:has(.badge){animation:mcbounce 2.2s ease-in-out infinite;transform-origin:center}
 #clist .row:has(.badge) .badge{animation:mcpulse 1.1s ease-in-out infinite}
+.mcgrid{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 0 10px}
+.mcgrid button{background:rgba(255,255,255,.5);border-radius:18px;padding:6px;display:grid;place-items:center}
+.msg .mcst,.mcst{width:120px;height:120px;background:none}
+/* album grid (multi-photo) */
+.album{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-width:80%;margin:6px 0;align-items:start}
+.album.me{margin-left:auto}
+.album .msg.alb{margin:0!important;padding:0!important;max-width:none!important;width:100%!important;background:transparent!important;box-shadow:none!important;border:none!important}
+.album .msg.alb img.pic{width:100%;height:134px;object-fit:cover;border-radius:10px;display:block;max-width:none}
+.album .msg.alb .foot,.album .msg.alb .rx{display:none}
