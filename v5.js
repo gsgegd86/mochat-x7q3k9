@@ -74,6 +74,8 @@
    }catch(e){toast('Mo AI: '+e.message)}
    aiThink(cid,false);S.aiBusy[cid]=false;
   };
+  const _rm=window.renderMsgs;
+  window.renderMsgs=function(first){_rm(first);try{const cid=S.cur&&S.cur.cid;if(cid&&S.aiBusy&&S.aiBusy[cid]&&!document.getElementById('aithink'))aiThink(cid,true)}catch(e){}};
   const _sm=window.sendMsg;
   window.sendMsg=async function(cid,o){
    const r=await _sm(cid,o);
