@@ -97,3 +97,17 @@
 .album .msg.alb{margin:0!important;padding:0!important;max-width:none!important;width:100%!important;background:transparent!important;box-shadow:none!important;border:none!important}
 .album .msg.alb img.pic{width:100%;height:134px;object-fit:cover;border-radius:10px;display:block;max-width:none}
 .album .msg.alb .foot,.album .msg.alb .rx{display:none}
+/* animated Mo stickers */
+.mcst{width:120px;height:120px;display:inline-block;line-height:0}
+.mcst.sm{width:62px;height:62px}
+.mcst svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 88%;animation-delay:var(--d,0s)}
+.mcst.b1 svg{animation:mcbob 2.6s ease-in-out infinite}
+.mcst.b2 svg{animation:mcwig 3.4s ease-in-out infinite}
+.mcst.b3 svg{animation:mcpop 3.1s ease-in-out infinite}
+.mcst .eyes{transform-box:fill-box;transform-origin:center;animation:mcblink 4.6s infinite;animation-delay:var(--d,0s)}
+.mcgrid .mcst{width:62px;height:62px}
+@keyframes mcbob{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-8px) scale(.97,1.04)}62%{transform:translateY(2px) scale(1.04,.96)}}
+@keyframes mcwig{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes mcpop{0%,100%{transform:scale(1)}45%{transform:scale(1.07)}60%{transform:scale(.95)}}
+@keyframes mcblink{0%,92%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.06)}}
+@media (prefers-reduced-motion:reduce){.mcst svg,.mcst .eyes{animation:none!important}}

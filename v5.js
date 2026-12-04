@@ -83,8 +83,18 @@
   const body=c.startsWith('__')?'':`<g filter="url(#sh)"><path d="${BLOB}" fill="url(#g1)"/></g><ellipse cx="52" cy="40" rx="28" ry="12" fill="#fff" opacity=".35" transform="rotate(-24 52 40)"/>`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g2}"/><stop offset="1" stop-color="${g1}"/></linearGradient><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1d0f6e" flood-opacity=".28"/></filter></defs>${body}${d[0]}</svg>`;
   return cache[id]='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)))};
+ let un=0;
+ window.mcStickerEl=function(id,cls){
+  const d=E[id];if(!d)return h('div',{class:'big'},'');
+  let c=d[1],g1,g2;if(c.startsWith('__')){[g1,g2]=GR[c]}else{[g1,g2]=COL[c]}
+  const u='g'+(++un);
+  const body=c.startsWith('__')?'':`<g filter="url(#s${u})"><path d="${BLOB}" fill="url(#${u})"/></g><ellipse cx="52" cy="40" rx="28" ry="12" fill="#fff" opacity=".35" transform="rotate(-24 52 40)"/>`;
+  const parts=(d[0]||'').replace(/url\(#g1\)/g,'url(#'+u+')').replace(/url\(#sh\)/g,'url(#s'+u+')').replace(/<circle ([^>]*?)fill="#2d2250"([^>]*?)\/>/g,'<g class="eyes"><circle $1fill="#2d2250"$2/></g>');
+  const idx=MC_STICKERS.indexOf(id),v='b'+(idx%3+1);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" class="mcs"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g2}"/><stop offset="1" stop-color="${g1}"/></linearGradient><filter id="s${u}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1d0f6e" flood-opacity=".28"/></filter></defs>${body}${parts}</svg>`;
+  const w=document.createElement('div');w.className='mcst '+v+(cls?' '+cls:'');w.style.setProperty('--d',(-(idx%7)*0.37).toFixed(2)+'s');w.innerHTML=svg;return w};
  const _ss=window.stickerSheet;
  window.stickerSheet=function(cid,stkI){
-  const s=sheet([h('h3',null,'ستيكرات Mo'),h('div',{class:'grid mcgrid'},MC_STICKERS.map(id=>h('button',{onclick:()=>{s.close();sendMsg(cid,{kind:'sticker',body:'mc:'+id})}},h('img',{src:mcSticker(id),width:62,height:62})))),
+  const s=sheet([h('h3',null,'ستيكرات Mo'),h('div',{class:'grid mcgrid'},MC_STICKERS.map(id=>h('button',{onclick:()=>{s.close();sendMsg(cid,{kind:'sticker',body:'mc:'+id})}},mcStickerEl(id,'sm')))),
    opt('😀','ستيكر إيموجي / صورتك / GIF',()=>{s.close();_ss(cid,stkI)})])};
 })();

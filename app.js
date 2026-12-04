@@ -283,7 +283,7 @@ function msgEl(m,cid){
  if(m.deleted_for_all)e.append(h('i',null,'🚫 تم حذف الرسالة'));
  else if(m.view_once||m.kind==='file'||m.kind==='video')e.append(extraBody(m,cid));
  else if(m.kind==='image')e.append(h('img',{class:'pic',src:m.media_url,loading:'lazy',onclick:ev=>{ev.stopPropagation();window.open(m.media_url)}}));
- else if(m.kind==='sticker')e.append(m.media_url?h('img',{src:m.media_url}):(m.body||'').startsWith('mc:')&&window.mcSticker?h('img',{src:mcSticker(m.body.slice(3)),class:'mcst'}):h('div',{class:'big'},m.body));
+ else if(m.kind==='sticker')e.append(m.media_url?h('img',{src:m.media_url}):(m.body||'').startsWith('mc:')&&window.mcStickerEl?mcStickerEl(m.body.slice(3)):(m.body||'').startsWith('mc:')&&window.mcSticker?h('img',{src:mcSticker(m.body.slice(3)),class:'mcst'}):h('div',{class:'big'},m.body));
  else if(m.kind==='voice')e.append(voiceEl(m));
  else e.append(h('span',null,bodyEl(m.body,m)));
  const rx=S.reacts[m.id]||[];if(rx.length&&!m.deleted_for_all){const g={};rx.forEach(r=>g[r.emoji]=(g[r.emoji]||0)+1);e.append(h('div',{class:'rx'},Object.entries(g).map(([k,v])=>h('span',null,k+(v>1?' '+v:'')))))}
