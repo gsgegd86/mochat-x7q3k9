@@ -140,7 +140,7 @@ function viewAuth(mode){
  const fld=(k,l,type='text',ph='',extra={})=>h('label',{class:'field'},h('span',null,l),f[k]=h('input',{class:'inp',type,placeholder:ph,autocomplete:extra.ac||'off',dir:extra.dir||'auto',id:'f_'+k}));
  const bar=h('i');const barw=h('div',{class:'bar'},bar);
  const btn=h('button',{class:'btn',id:'authbtn'},isSign?'إنشاء حساب':'دخول');
- btn.onclick=async()=>{err.textContent='';btn.disabled=true;try{isSign?await doSignup(f):await doLogin(f)}catch(e){err.textContent=e.message||String(e)}btn.disabled=false};
+ btn.onclick=async()=>{err.textContent='';btn.disabled=true;const t0=btn.textContent;btn.textContent=isSign?'جاري إنشاء حسابك...':'جاري الدخول...';try{isSign?await doSignup(f):await doLogin(f)}catch(e){err.textContent=e.message||String(e)}btn.disabled=false;btn.textContent=t0};
  mount(h('div',{class:'auth'},h('div',{class:'logo'},'Mo Chat'),h('div',{class:'note',style:{textAlign:'center'}},isSign?'اعمل حسابك وكلّم أهلك وصحابك':'أهلاً بيك تاني'),
   h('div',{class:'card glass'},
    isSign&&fld('name','الاسم','text','اسمك'),isSign&&fld('username','اسم المستخدم','text','مثال: mo_123',{dir:'ltr'}),
