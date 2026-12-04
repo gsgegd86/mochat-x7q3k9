@@ -1,0 +1,13 @@
+/* Mo Chat v8 — APK download card + verified badge */
+.v8sep{margin:14px 0 6px;font-size:13px;font-weight:800;opacity:.55;text-align:center}
+.v8apk{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 4px;padding:14px 16px;border-radius:18px;
+ background:linear-gradient(135deg,#6c5ce7,#00b8d9);color:#fff;font-weight:800;font-size:16px;text-decoration:none;
+ box-shadow:0 12px 28px -8px rgba(108,92,231,.6)}
+.v8apk:active{transform:scale(.98)}
+.vbadge{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;margin-inline-start:5px;
+ background:linear-gradient(135deg,#3b82f6,#0ea5e9);color:#fff;font-size:11px;font-weight:900;line-height:1;
+ box-shadow:0 2px 6px rgba(14,165,233,.45);vertical-align:middle;flex:none}
+.vbadge.lg{width:22px;height:22px;font-size:14px;margin-inline-start:7px}
+.vchip{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:6px 12px;border-radius:14px;
+ background:rgba(59,130,246,.14);color:#1d4ed8;font-size:13px;font-weight:800}
+[data-theme=dark] .vchip{background:rgba(59,130,246,.22);color:#93c5fd}
