@@ -1,7 +1,7 @@
 /* Mo Chat v10 — admin themes, contact rename, hidden admin/AI, story shine, announce, push tokens */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='22';window.MC_APP_VER=APP_VER;
+const APP_VER='23';window.MC_APP_VER=APP_VER;
 const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const HIDDEN=/^(moai|mo_ai|mo-ai|echo_bot|echo|support_bot)$/i;
 const isHidden=p=>!p||p.is_admin||HIDDEN.test(p.username||'');
