@@ -173,11 +173,50 @@ if(_info)window.viewInfo=function(cid){
   if(big){const m=(big.style.backgroundImage||'').match(/url\(["']?(.*?)["']?\)/);
    big.style.cursor='zoom-in';
    big.onclick=()=>{m&&m[1]?lightbox(m[1]):toast('مفيش صورة للملف الشخصي')};}
+  const card=Q('.card.glass',app);
+  if(card&&!Q('.mc-catset',card)){
+   const cur=catOf(cid);const lab=(CATS.find(x=>x[0]===cur)||[null,'بدون تصنيف'])[1];
+   const row=srow('🏷️','تصنيف الشات',lab,h('span'),()=>{
+    const sh=sheet([h('h3',null,'تصنيف الشات'),
+     opt('🚫','بدون تصنيف',async()=>{sh.close();await sb.from('members').update({category:null}).eq('conversation_id',cid).eq('user_id',S.me.id);S.myMem[cid].category=null;viewInfo(cid)}),
+     ...CATS.map(([k,l])=>opt('🏷️',l,async()=>{sh.close();await sb.from('members').update({category:k}).eq('conversation_id',cid).eq('user_id',S.me.id);S.myMem[cid].category=k;viewInfo(cid)}))]);
+   });
+   row.classList.add('mc-catset');
+   card.after(row);
+  }
   const lbl=QA('b',app).find(x=>x.textContent.trim()==='الوسائط');
   if(lbl&&lbl.parentElement&&!Q('.mc-dlall',lbl.parentElement)){
    const btn=h('button',{class:'chip mc-dlall',style:{marginTop:'10px',width:'100%'},onclick:()=>dlAll(cid,btn)},'⬇️ تحميل كل الميديا');
    lbl.parentElement.append(btn);
   }
+ }catch(e){}
+};
+
+
+/* ---------- chat categories ---------- */
+const CATS=[['family','عائلة'],['friends','أصدقاء'],['work','شغل']];
+const catOf=cid=>((S.myMem||{})[cid]||{}).category||'';
+function catRows(){
+ const want=S.cur.filter.slice(4);
+ const ids=Object.keys(S.convs||{}).filter(cid=>catOf(cid)===want)
+  .sort((a,b)=>T((lastMsg(b)||conv(b)).created_at)-T((lastMsg(a)||conv(a)).created_at));
+ if(!ids.length)return h('div',{class:'note',style:{textAlign:'center',marginTop:'50px'}},'مفيش شاتات في التصنيف ده. افتح معلومات أي شات واختار التصنيف.');
+ return ids.map(sideRow);
+}
+const _rl=window.renderList;
+if(_rl)window.renderList=function(soft){
+ _rl(soft);
+ try{
+  const app=document.getElementById('app');if(!app)return;
+  const tabs=Q('.tabs',app);
+  if(tabs&&!Q('.mc-cat',tabs)){
+   const cur=String(S.cur.filter||'all');
+   CATS.forEach(([k,l])=>{
+    const on=cur==='cat:'+k;
+    tabs.append(h('button',{class:'chip mc-cat'+(on?' on':''),onclick:()=>{S.cur.filter='cat:'+k;renderList()}},l));
+   });
+  }
+  if(String(S.cur.filter||'').startsWith('cat:')){const cl=Q('#clist');if(cl)cl.replaceChildren(...catRows())}
  }catch(e){}
 };
 
