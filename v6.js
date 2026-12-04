@@ -220,6 +220,114 @@ if(_rl)window.renderList=function(soft){
  }catch(e){}
 };
 
+
+/* ---------- profile photo crop ---------- */
+function cropSheet(file,cb){
+ const url=URL.createObjectURL(file),im=new Image();
+ const D=300,N=600;
+ const cv=h('canvas',{class:'mccrop-cv',width:N,height:N,style:{width:D+'px',height:D+'px'}});
+ const zoom=h('input',{type:'range',min:'1',max:'4',step:'0.01',value:'1',class:'mccrop-zoom'});
+ const st={s:1,ox:0,oy:0};
+ const paint=(c,size)=>{
+  c.clearRect(0,0,size,size);c.save();c.beginPath();c.arc(size/2,size/2,size/2,0,7);c.clip();
+  const k=st.s*Math.max(size/im.width,size/im.height),w=im.width*k,hh=im.height*k,sc=size/N;
+  c.drawImage(im,(size-w)/2+st.ox*sc,(size-hh)/2+st.oy*sc,w,hh);c.restore();
+ };
+ const draw=()=>paint(cv.getContext('2d'),N);
+ const clamp=()=>{const k=st.s*Math.max(N/im.width,N/im.height),w=im.width*k,hh=im.height*k;
+  const mx=Math.max(0,(w-N)/2),my=Math.max(0,(hh-N)/2);
+  st.ox=Math.max(-mx,Math.min(mx,st.ox));st.oy=Math.max(-my,Math.min(my,st.oy))};
+ im.onload=()=>{clamp();draw()};im.onerror=()=>toast('الصورة مش مقروءة');im.src=url;
+ let drag=null;
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox:st.ox,oy:st.oy};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;st.ox=drag.ox+(e.clientX-drag.x);st.oy=drag.oy+(e.clientY-drag.y);clamp();draw()});
+ cv.addEventListener('pointerup',()=>drag=null);
+ cv.addEventListener('pointercancel',()=>drag=null);
+ zoom.oninput=()=>{st.s=parseFloat(zoom.value)||1;clamp();draw()};
+ const done=()=>{
+  const out=document.createElement('canvas');out.width=out.height=512;
+  paint(out.getContext('2d'),512);
+  out.toBlob(b=>{ov.remove();URL.revokeObjectURL(url);if(b)cb(b);else toast('مقدرتش أجهز الصورة')},'image/jpeg',.92);
+ };
+ const ov=h('div',{class:'mcov'},h('div',{class:'mccrop-box'},
+  h('div',{class:'mccrop-title'},'ظبط صورتك'),
+  cv,zoom,
+  h('div',{class:'mcrow'},h('button',{class:'mcb',onclick:()=>{ov.remove();URL.revokeObjectURL(url)}},'إلغاء'),
+   h('button',{class:'mcb',onclick:done},'استخدام'))));
+ document.body.append(ov);
+}
+window.mcCrop=cropSheet;
+const _me=window.viewMe;
+if(_me)window.viewMe=function(){
+ _me();
+ try{
+  const fi=Q('#app input[type=file]');
+  if(!fi)return;
+  fi.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+   cropSheet(f,async blob=>{
+    toast('جاري الرفع...');
+    const u=await upload(blob,'jpg','image/jpeg');
+    if(!u)return;
+    const{error}=await sb.from('profiles').update({avatar_url:u}).eq('id',S.me.id);
+    if(error)return toast(error.message);
+    S.me.avatar_url=u;S.profiles[S.me.id]=S.me;viewMe();toast('تم تحديث صورتك ✅');
+   });
+  };
+ }catch(e){}
+};
+
+
+/* ---------- stories with music ---------- */
+function pickMusicStory(){
+ const sh=[...document.querySelectorAll('.sheet')].pop();
+ if(sh)sh.remove();
+ pick('image/*',async f=>{
+  toast('جاري رفع الصورة...');
+  const b=await compress(f,1080,.75);const u=await upload(b,'jpg','image/jpeg');
+  if(!u)return;
+  pick('audio/*',async a=>{
+   toast('جاري رفع الموسيقى...');
+   const ext=(a.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'mp3';
+   const mu=await upload(a,ext,a.type||'audio/mpeg');
+   const{error}=await sb.from('stories').insert({kind:'image',media_url:u,music_url:mu||null});
+   if(error)return toast(error.message);
+   await loadStories();renderList();toast('تم نشر الحالة (24 ساعة) 🎵');
+  });
+ });
+}
+const _addStory=window.addStory;
+if(_addStory)window.addStory=function(){
+ _addStory();
+ try{const sh=[...document.querySelectorAll('.sheet')].pop();if(!sh||!sh.firstChild)return;
+  sh.firstChild.append(opt('🎵','حالة بصورة وموسيقى',pickMusicStory));
+ }catch(e){}
+};
+const _viewStories=window.viewStories;
+if(_viewStories)window.viewStories=function(uid){
+ _viewStories(uid);
+ try{
+  const groups=typeof storyGroups==='function'?storyGroups():{};
+  const list=(groups&&groups[uid])||[];
+  const withMusic=list.filter(s=>s&&s.music_url);
+  if(!withMusic.length)return;
+  const ov=Q('.vov');if(!ov)return;
+  let aud=null,muted=false;
+  const start=url=>{
+   if(aud&&aud.dataset.u===url)return;
+   if(aud){try{aud.pause()}catch(_){}}
+   aud=new Audio(url);aud.loop=true;aud.dataset.u=url;aud.volume=.9;aud.muted=muted;
+   aud.play().catch(()=>{});
+  };
+  const pickStory=()=>{const t=ov.innerText.slice(0,120);return withMusic.find(s=>t.includes(tm(s.created_at)))||withMusic[0]};
+  start(pickStory().music_url);
+  const btn=h('button',{class:'mcb mc-music',onclick:e=>{e.stopPropagation();muted=!muted;if(aud)aud.muted=muted;btn.textContent=muted?'🔇 موسيقى':'🎵 موسيقى'}},'🎵 موسيقى');
+  ov.append(btn);
+  const mo=new MutationObserver(()=>{const st=pickStory();if(st&&st.music_url&&(!aud||aud.dataset.u!==st.music_url))start(st.music_url)});
+  mo.observe(ov,{childList:true});
+  const w=setInterval(()=>{if(!document.body.contains(ov)){clearInterval(w);mo.disconnect();if(aud){try{aud.pause()}catch(_){}aud=null}}},800);
+ }catch(e){}
+};
+
 /* ---------- tablet: two panes ---------- */
 function sideRow(cid){
  const l=lastMsg(cid),u=unread(cid),mm=S.myMem[cid]||{},cur=(location.hash||'').includes(cid);
