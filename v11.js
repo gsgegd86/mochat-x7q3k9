@@ -1,7 +1,7 @@
 /* Mo Chat v11 — font themes (personal + admin-wide) and report snapshots with admin review */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='23';window.MC_APP_VER=APP_VER;
+const APP_VER='26';window.MC_APP_VER=APP_VER;
 const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 
 /* ---------- fonts ---------- */

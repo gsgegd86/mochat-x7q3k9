@@ -12,7 +12,7 @@ async function setup(){
   let p=await L.checkPermissions();
   if(p.display!=='granted')p=await L.requestPermissions();
   if(p.display!=='granted')return;
-  try{await L.createChannel({id:'mochat',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:1,sound:'default'})}catch(e){}
+  try{await L.createChannel({id:'mochat_v2',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:1,sound:'default'})}catch(e){}
   ready=true;
   window.MC_LOCAL=1;
  }catch(e){window.MC_LOCAL=0}
@@ -24,7 +24,7 @@ async function pop(title,body,data){
  if(!ready)await setup();
  if(!ready)return;
  try{
-  await L.schedule({notifications:[{id:nid++,title:title||'Mo Chat',body:body||'رسالة جديدة',channelId:'mochat',sound:'default',smallIcon:'ic_stat_icon_config_sample',extra:data||{}}]});
+  await L.schedule({notifications:[{id:nid++,title:title||'Mo Chat',body:body||'رسالة جديدة',channelId:'mochat_v2',sound:'default',smallIcon:'ic_stat_icon_config_sample',extra:data||{}}]});
  }catch(e){try{await L.schedule({notifications:[{id:nid++,title:title||'Mo Chat',body:body||'رسالة جديدة',extra:data||{}}]})}catch(_){}}
 }
 window.mcPop=pop;
