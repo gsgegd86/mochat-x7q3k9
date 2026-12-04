@@ -1,0 +1,58 @@
+/* Mo Chat v7 — 9 upgrades: transitions, haptics, skeletons, message animation,
+   glass depth, profile/story ring, faster list, image lazy-load, less data */
+
+/* ---------- 5. glass depth ---------- */
+:root{--v7-sh1:0 1px 0 rgba(255,255,255,.65) inset,0 -1px 0 rgba(120,110,190,.06) inset,0 2px 6px rgba(80,70,160,.07),0 12px 28px -6px rgba(80,70,160,.18),0 24px 48px -18px rgba(80,70,160,.22)}
+[data-theme=dark]{--v7-sh1:0 1px 0 rgba(255,255,255,.09) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 2px 8px rgba(0,0,0,.35),0 16px 34px -8px rgba(0,0,0,.55)}
+.glass{box-shadow:var(--v7-sh1)}
+.top.glass,.bnav.glass{backdrop-filter:blur(26px) saturate(1.75);-webkit-backdrop-filter:blur(26px) saturate(1.75)}
+#clist .row.glass{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 4px 14px -6px rgba(80,70,160,.18)}
+[data-theme=dark] #clist .row.glass{box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 4px 14px -6px rgba(0,0,0,.5)}
+.msg{box-shadow:0 2px 10px -2px rgba(60,50,140,.16),0 10px 24px -14px rgba(60,50,140,.3)}
+
+/* ---------- 1. smooth transitions ---------- */
+@keyframes v7in{from{opacity:0;transform:translateY(9px) scale(.992)}to{opacity:1;transform:none}}
+.v7-in{animation:v7in .26s cubic-bezier(.22,.7,.3,1) both}
+
+/* ---------- 3. skeleton loaders ---------- */
+.sk{position:relative;overflow:hidden;background:rgba(120,110,190,.16);border-radius:10px}
+[data-theme=dark] .sk{background:rgba(255,255,255,.09)}
+.sk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:v7shine 1.25s ease-in-out infinite}
+[data-theme=dark] .sk:after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent)}
+@keyframes v7shine{100%{transform:translateX(100%)}}
+.v7-skel{padding:6px 2px}
+.v7-srow{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:6px 0;border-radius:20px;background:var(--glass);border:1px solid var(--stroke)}
+.v7-sav{width:48px;height:48px;border-radius:50%;flex:none}
+.v7-sg{flex:1;min-width:0}
+.v7-sline{height:11px;margin:6px 0}
+.v7-sbub{padding:12px 14px;min-width:150px;opacity:.9}
+.v7-sbub .v7-sline{height:10px}
+
+/* ---------- 4. message animations ---------- */
+@keyframes v7pop{from{opacity:0;transform:translateY(10px) scale(.97)}60%{opacity:1}to{opacity:1;transform:none}}
+.msg.v7-pop{animation:v7pop .28s cubic-bezier(.2,.8,.3,1) both}
+.msg .rx span{transition:transform .16s ease}
+.msg:active .rx span{transform:scale(1.06)}
+
+/* ---------- 6. profile / story ring ---------- */
+@keyframes v7ringpulse{0%,100%{box-shadow:0 0 0 2px rgba(108,92,231,.9),0 0 0 6px rgba(108,92,231,.16)}50%{box-shadow:0 0 0 2px rgba(0,184,217,.95),0 0 0 9px rgba(0,184,217,.13)}}
+.av.v7-ring{border-color:transparent;animation:v7ringpulse 2.6s ease-in-out infinite}
+.av.v7-ring-seen{animation:none;box-shadow:0 0 0 2px rgba(184,182,211,.9)}
+.av.lg.v7-ring-big{animation-duration:3.2s}
+@keyframes v7rot{to{transform:rotate(1turn)}}
+
+/* ---------- 7. faster list ---------- */
+#clist .row{content-visibility:auto;contain-intrinsic-size:auto 76px;contain:content}
+#clist,.mc-side-list,.scroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+.msg{contain:layout style}
+
+/* ---------- 8. image lazy-load ---------- */
+.v7-img{background:linear-gradient(100deg,rgba(120,110,190,.14),rgba(120,110,190,.26),rgba(120,110,190,.14));background-size:200% 100%;animation:v7shimmer 1.3s linear infinite;transition:opacity .28s ease,filter .28s ease}
+.v7-img.v7-wait{filter:blur(10px);opacity:.55}
+.v7-img.v7-loaded{animation:none;background:transparent;filter:none;opacity:1}
+@keyframes v7shimmer{0%{background-position:0 0}100%{background-position:-200% 0}}
+
+@media (prefers-reduced-motion:reduce){
+ .v7-in,.msg.v7-pop,.av.v7-ring,.sk:after,.v7-img{animation:none!important}
+}
