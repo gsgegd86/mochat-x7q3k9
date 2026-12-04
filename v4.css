@@ -196,3 +196,7 @@
 @keyframes mctwinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.09) rotate(5deg)}}
 @keyframes mcrocket{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){.mcst .mcb,.mcst .fx .d1,.mcst .fx .d2,.mcst .fx .d3{animation:none!important}}
+
+/* drafts */
+.vdraft{display:flex;align-items:center;gap:8px;margin:6px 10px 0;padding:6px 10px;border-radius:16px;font-size:13px}
+.vdraft .chip{margin:0}

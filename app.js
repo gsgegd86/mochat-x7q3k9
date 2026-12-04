@@ -42,7 +42,7 @@ function opt(icon,label,fn,cls=''){return h('button',{class:'opt '+cls,onclick:f
 function sw(on,fn){const e=h('div',{class:'sw'+(on?' on':''),role:'switch','aria-checked':!!on,onclick:()=>{on=!on;e.classList.toggle('on',on);fn(on)}});return e}
 function srow(icon,label,sub,right,fn){return h('div',{class:'row glass',onclick:fn},h('div',{style:{fontSize:'22px'}},icon),h('div',{class:'grow'},h('div',{class:'t'},label),sub&&h('div',{class:'s'},sub)),right)}
 const app=()=>$('#app');
-function mount(...kids){app().replaceChildren(...kids.flat(9).filter(x=>x&&x.nodeType))}
+function mount(...kids){const sp=document.getElementById('splash');if(sp)sp.remove();app().replaceChildren(...kids.flat(9).filter(x=>x&&x.nodeType))}
 function topbar(t,{back,sub,actions}={}){return h('div',{class:'top glass'},back&&h('button',{class:'ibtn',onclick:()=>typeof back==='string'?go(back):history.back(),'aria-label':'رجوع'},'➜'),h('h1',null,t,sub&&h('div',{class:'sub'},sub)),actions)}
 function go(x){if(location.hash==='#'+x)route();else location.hash=x}
 function nav(active){const b=(k,i,l,href)=>h('button',{class:active===k?'on':'',onclick:()=>go(href)},h('b',null,i),l);return h('div',{class:'bnav glass'},b('chats','💬','الشات','/'),b('contacts','👥','الناس','/contacts'),b('settings','⚙️','الإعدادات','/settings'),S.me.is_admin&&b('admin','🛡️','الأدمن','/admin'))}
@@ -53,21 +53,29 @@ async function loadAll(){
  const{data:mem}=await sb.from('members').select('*, conversations(*)').eq('user_id',S.me.id);
  S.convs={};S.myMem={};(mem||[]).forEach(m=>{S.myMem[m.conversation_id]=m;S.convs[m.conversation_id]=m.conversations});
  const cids=Object.keys(S.convs);S.members={};
- if(cids.length){
-  const{data:all}=await sb.from('members').select('*').in('conversation_id',cids);(all||[]).forEach(m=>(S.members[m.conversation_id]??=[]).push(m));
-  await loadProfiles((all||[]).map(m=>m.user_id),true);
-  const{data:ms}=await sb.from('messages').select('*').in('conversation_id',cids).order('created_at',{ascending:false}).limit(500);
-  S.msgs={};(ms||[]).reverse().forEach(m=>(S.msgs[m.conversation_id]??=[]).push(m));
-  const ids=(ms||[]).map(m=>m.id);S.reacts={};
-  if(ids.length){const{data:r}=await sb.from('reactions').select('*').in('message_id',ids);(r||[]).forEach(x=>(S.reacts[x.message_id]??=[]).push(x))}
- }
- const[st,hd,ct,bl]=await Promise.all([sb.from('stars').select('message_id'),sb.from('hidden_messages').select('message_id'),sb.from('contacts').select('contact_id'),sb.from('blocks').select('blocked_id')]);
- S.stars=new Set((st.data||[]).map(x=>x.message_id));S.hidden=new Set((hd.data||[]).map(x=>x.message_id));
- S.contacts=new Set((ct.data||[]).map(x=>x.contact_id));S.blocks=new Set((bl.data||[]).map(x=>x.blocked_id));
+ const [allR,msR,stR,hdR,ctR,blR]=await Promise.all([
+  cids.length?sb.from('members').select('*').in('conversation_id',cids):Promise.resolve({data:[]}),
+  cids.length?sb.from('messages').select('*').in('conversation_id',cids).order('created_at',{ascending:false}).limit(500):Promise.resolve({data:[]}),
+  sb.from('stars').select('message_id'),sb.from('hidden_messages').select('message_id'),
+  sb.from('contacts').select('contact_id'),sb.from('blocks').select('blocked_id')]);
+ (allR.data||[]).forEach(m=>(S.members[m.conversation_id]??=[]).push(m));
+ S.msgs={};(msR.data||[]).reverse().forEach(m=>(S.msgs[m.conversation_id]??=[]).push(m));
+ const ids=(msR.data||[]).map(m=>m.id);S.reacts={};
+ if(ids.length){const{data:r}=await sb.from('reactions').select('*').in('message_id',ids);(r||[]).forEach(x=>(S.reacts[x.message_id]??=[]).push(x))}
+ S.stars=new Set((stR.data||[]).map(x=>x.message_id));S.hidden=new Set((hdR.data||[]).map(x=>x.message_id));
+ S.contacts=new Set((ctR.data||[]).map(x=>x.contact_id));S.blocks=new Set((blR.data||[]).map(x=>x.blocked_id));
+ await loadProfiles((allR.data||[]).map(m=>m.user_id),true);
  await loadProfiles([...S.contacts]);
+ cacheBoot();
  markDelivered();
  if(window.afterLoad)await afterLoad();
 }
+function cacheBoot(){try{const trim={};for(const c in S.msgs)trim[c]=S.msgs[c].slice(-40);
+ save('mc_boot',{uid:S.me.id,at:Date.now(),convs:S.convs,myMem:S.myMem,members:S.members,profiles:S.profiles,msgs:trim,
+  stars:[...S.stars],contacts:[...S.contacts],hidden:[...S.hidden],blocks:[...S.blocks]})}catch(e){}}
+function hydrateBoot(p){try{const c=load('mc_boot',null);if(!c||c.uid!==p.id)return false;
+ S.convs=c.convs||{};S.myMem=c.myMem||{};S.members=c.members||{};S.profiles=Object.assign({},c.profiles,{[p.id]:p});S.msgs=c.msgs||{};
+ S.stars=new Set(c.stars||[]);S.contacts=new Set(c.contacts||[]);S.hidden=new Set(c.hidden||[]);S.blocks=new Set(c.blocks||[]);return true}catch(e){return false}}
 let dTimer;function markDelivered(){clearTimeout(dTimer);dTimer=setTimeout(async()=>{const now=new Date().toISOString();for(const cid in S.myMem){const l=lastMsg(cid);if(l&&T(l.created_at)>T(S.myMem[cid].last_delivered_at)){S.myMem[cid].last_delivered_at=now;await sb.from('members').update({last_delivered_at:now}).eq('conversation_id',cid).eq('user_id',S.me.id)}}},300)}
 async function markRead(cid){const l=lastMsg(cid);const mm=S.myMem[cid];if(!mm)return;if(unread(cid)>0||!l){const now=new Date().toISOString();mm.last_read_at=now;mm.last_delivered_at=now;await sb.from('members').update({last_read_at:now,last_delivered_at:now}).eq('conversation_id',cid).eq('user_id',S.me.id)}}
 function upsertMsg(m){const a=(S.msgs[m.conversation_id]??=[]);const i=a.findIndex(x=>x.id===m.id);if(i>=0)a[i]=m;else{a.push(m);a.sort((x,y)=>T(x.created_at)-T(y.created_at))}}
@@ -239,7 +247,10 @@ async function boot(){
  if(error&&/device_taken/.test(error.message)){await sb.auth.signOut();viewAuth('login');$('.err').textContent='الجهاز ده مربوط بحساب تاني';return}}catch(e){}
  save('mc_me',p);
  S.me=p;S.profiles[p.id]=p;saveSettings();
+ const hydrated=hydrateBoot(p);
+ if(hydrated){try{restoreQueued();const pj0=localStorage.getItem('mc_join');if(!pj0){if(!location.hash||location.hash==='#/login'||location.hash==='#/signup')location.hash='/';else route()}}catch(e){}}
  await loadAll();restoreQueued();startRealtime();flushQueue();
+ if(hydrated){try{refreshView()}catch(e){}}
  setInterval(()=>{if(!S.me)return;sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',S.me.id)},60000);
  sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',S.me.id);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.cur.cid){markRead(S.cur.cid);refreshView()}});
@@ -264,7 +275,7 @@ async function route(){
  if(r.startsWith('/info/'))return viewInfo(r.split('/')[2]);
  renderList();
 }
-window.addEventListener('hashchange',()=>route());
+window.addEventListener('hashchange',()=>{if(Rec.busy&&Rec.cid)saveVoiceDraft(Rec.cid).then(ok=>{if(ok)toast('اتحفظت مسودة الصوت')});route()});
 
 /* ---------- chat list ---------- */
 function renderList(soft){
@@ -369,6 +380,32 @@ function readInfo(m,cid){const o=(S.members[cid]||[]).filter(x=>x.user_id!==S.me
 function forwardSheet(m){const s=sheet([h('h3',null,'تحويل إلى')]);Object.keys(S.convs).forEach(cid=>s.firstChild.append(h('div',{class:'row',onclick:async()=>{s.close();await sendMsg(cid,{kind:m.kind,body:m.body,media_url:m.media_url,duration:m.duration,forwarded:true});toast('تم التحويل')}},cAv(cid,'sm'),h('div',{class:'t'},title(cid)))))}
 function reportSheet(uid,mid){const s=sheet([h('h3',null,'إبلاغ'),...['رسائل مزعجة','محتوى مسيء','انتحال شخصية','سبب آخر'].map(r=>opt('🚩',r,async()=>{s.close();const{error}=await sb.from('reports').insert({reporter_id:S.me.id,reported_id:uid,message_id:mid||null,reason:r});toast(error?error.message:'تم إرسال البلاغ للأدمن')}))])}
 
+/* ---------- drafts (text per chat + voice draft) ---------- */
+const DKEY='mc_drafts';
+function draftsMap(){return load(DKEY,{})}
+function saveDraft(cid,text){const d=draftsMap();if(text&&text.trim())d[cid]={text,at:Date.now()};else delete d[cid];save(DKEY,d)}
+function getDraft(cid){const d=draftsMap()[cid];return (d&&d.text)||''}
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('mc_vd',1);r.onupgradeneeded=()=>{try{if(!r.result.objectStoreNames.contains('v'))r.result.createObjectStore('v')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function vdPut(cid,rec){try{const db=await idbOpen();return await new Promise((res,rej)=>{const t=db.transaction('v','readwrite');t.objectStore('v').put(rec,cid);t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error)})}catch(e){return false}}
+async function vdGet(cid){try{const db=await idbOpen();return await new Promise(res=>{const t=db.transaction('v','readonly');const q=t.objectStore('v').get(cid);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function vdDel(cid){try{const db=await idbOpen();return await new Promise(res=>{const t=db.transaction('v','readwrite');t.objectStore('v').delete(cid);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}catch(e){return false}}
+async function saveVoiceDraft(cid){
+ const mr=Rec.mr;if(!mr)return false;
+ Rec.busy=false;try{Rec.stream&&Rec.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+ try{mr.onstop=null;mr.stop()}catch(e){}
+ const blob=new Blob(Rec.chunks||[],{type:mr.mimeType||'audio/webm'});
+ if(!blob.size)return false;
+ const dur=Math.max(1,Math.round(((Date.now()-Rec.t0)-(Rec.pausedMs||0))/1000));
+ const ok=await vdPut(cid,{blob,dur,type:mr.mimeType||'audio/webm',at:Date.now()});
+ Rec.mr=null;return ok;
+}
+function voiceDraftBar(cid){
+ return h('div',{class:'vdraft glass',id:'vdraft'},h('span',null,'🎤 مسودة صوت'),
+  h('button',{class:'chip on',id:'vdsend',onclick:async()=>{const d=await vdGet(cid);if(!d)return;const b=document.getElementById('vdsend');if(b)b.disabled=true;toast('بيتبعت الصوت...');
+    const mt=d.type||'audio/webm';const ext=/mp4|m4a/.test(mt)?'m4a':'webm';const url=await upload(d.blob,ext,mt.split(';')[0]);
+    if(url){await sendMsg(cid,{kind:'voice',media_url:url,duration:d.dur});await vdDel(cid);toast('اتبعتت المسودة')}else if(b)b.disabled=false;buildComposer()}},'إرسال'),
+  h('button',{class:'chip',id:'vddel',onclick:async()=>{await vdDel(cid);buildComposer()}},'حذف'));
+}
 /* composer */
 function buildComposer(){
  const cid=S.cur.cid,box=$('#comp');if(!box)return;const rb=$('#replybox');
@@ -377,6 +414,8 @@ function buildComposer(){
  const c=conv(cid);const blocked=!c.is_group&&other(cid)&&S.blocks.has(other(cid).id);
  if(blocked){box.replaceChildren(h('div',{class:'comp glass',style:{justifyContent:'center'}},h('button',{class:'chip',onclick:async()=>{await sb.from('blocks').delete().eq('blocked_id',other(cid).id);S.blocks.delete(other(cid).id);buildComposer()}},'محظور. دوس لإلغاء الحظر')));return}
  const ta=h('textarea',{rows:1,placeholder:'اكتب رسالة',id:'ta'});
+ const _dr=getDraft(cid);if(_dr)ta.value=_dr;
+ ta.addEventListener('input',()=>{clearTimeout(ta._dt);ta._dt=setTimeout(()=>saveDraft(cid,ta.value),400)});
  const sendB=h('button',{class:'send',id:'sendb','aria-label':'إرسال'},'➤'),mic=h('button',{class:'send',id:'mic','aria-label':'تسجيل صوت'},'🎤');
  const fileI=h('input',{type:'file',accept:'image/*',multiple:true,style:{display:'none'},onchange:async e=>{const fs=[...e.target.files].slice(0,10);e.target.value='';const alb=fs.length>1?('album:'+crypto.randomUUID().slice(0,8)):'';for(const f of fs)await sendImage(cid,f,alb)}});
  const stkI=h('input',{type:'file',accept:'image/*',style:{display:'none'},onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=await stickerFromImage(f);const u=await upload(b,'png','image/png');if(u)sendMsg(cid,{kind:'sticker',media_url:u})}});
@@ -385,7 +424,7 @@ function buildComposer(){
  const doSend=async()=>{const t=ta.value.trim();if(!t)return;
   if(S.cur.edit){const m=S.cur.edit;S.cur.edit=null;m.body=t;m.edited_at=new Date().toISOString();ta.value='';buildComposer();renderMsgs();await sb.from('messages').update({body:t,edited_at:m.edited_at}).eq('id',m.id);return}
   const mem=c.is_group?(S.members[cid]||[]).map(x=>S.profiles[x.user_id]).filter(p=>p&&t.toLowerCase().includes('@'+p.username)).map(p=>p.id):[];
-  const rep=S.cur.reply?.id;S.cur.reply=null;ta.value='';ta.style.height='auto';swap();$('#replybox').replaceChildren();$('#mentions').replaceChildren();
+  const rep=S.cur.reply?.id;S.cur.reply=null;saveDraft(cid,'');ta.value='';ta.style.height='auto';swap();$('#replybox').replaceChildren();$('#mentions').replaceChildren();
   await sendMsg(cid,{body:t,reply_to:rep,mentions:mem})};
  sendB.onclick=doSend;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&innerWidth>700){e.preventDefault();doSend()}};
  /* mic: tap = record + controls (pause / send), hold = record (release sends) */
@@ -396,7 +435,7 @@ function buildComposer(){
   else if(dx>100){state='';docOff();recCancel();buildComposer()}};
  const onDocUp=()=>{if(state!=='hold')return;const held=Date.now()-downAt;docOff();
   if(held<400){state='locked';recUI('locked')}else{state='';recStop(true,cid).then(()=>{if(S.cur.cid===cid)buildComposer()})}};
- mic.onpointerdown=async e=>{e.preventDefault();if(Rec.busy)return;
+ mic.onpointerdown=async e=>{e.preventDefault();if(Rec.busy)return;Rec.cid=cid;
   downAt=Date.now();sx=e.clientX;sy=e.clientY;state='hold';
   document.addEventListener('pointerup',onDocUp,true);document.addEventListener('pointercancel',onDocUp,true);document.addEventListener('pointermove',onDocMove,true);
   const ok=await recStart();
@@ -420,7 +459,9 @@ function buildComposer(){
  }
 
  const stk=h('button',{class:'ibtn',onclick:()=>stickerSheet(cid,stkI),'aria-label':'ستيكرات'},'😊');
- box.replaceChildren(h('div',{class:'comp glass'},stk,h('button',{class:'ibtn',onclick:()=>attachSheet(cid,fileI),'aria-label':'إرفاق'},'📎'),ta,sendB,mic,fileI,stkI));swap();
+ box.replaceChildren(h('div',{class:'comp glass'},stk,h('button',{class:'ibtn',onclick:()=>attachSheet(cid,fileI),'aria-label':'إرفاق'},'📎'),ta,sendB,mic,fileI,stkI));
+ if(ta.value)swap();
+ vdGet(cid).then(d=>{if(!d||!d.blob)return;if(S.cur.cid!==cid)return;const cc=document.getElementById('comp');if(!cc||document.getElementById('vdraft'))return;cc.append(voiceDraftBar(cid))});
 }
 function mentionHints(ta){const c=conv(S.cur.cid),box=$('#mentions');if(!box)return;box.replaceChildren();if(!c.is_group)return;const m=ta.value.match(/@([A-Za-z0-9_]*)$/);if(!m)return;
  (S.members[c.id]||[]).map(x=>S.profiles[x.user_id]).filter(p=>p&&p.id!==S.me.id&&p.username.startsWith(m[1].toLowerCase())).forEach(p=>box.append(h('button',{class:'chip',onclick:()=>{ta.value=ta.value.replace(/@([A-Za-z0-9_]*)$/,'@'+p.username+' ');box.replaceChildren();ta.focus()}},'@'+p.username)))}
