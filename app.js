@@ -125,7 +125,7 @@ function restoreQueued(){S.queue.forEach(r=>{if(S.convs[r.conversation_id]&&!(S.
 /* ---------- media ---------- */
 async function upload(blob,ext,type){const path=`${S.me.id}/${Date.now()}-${crypto.randomUUID().slice(0,8)}.${ext}`;const{error}=await sb.storage.from('media').upload(path,blob,{contentType:type});if(error){toast('فشل الرفع: '+error.message);return null}return sb.storage.from('media').getPublicUrl(path).data.publicUrl}
 function compress(file,max,q){return new Promise(res=>{if(file.type==='image/gif')return res(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||file),'image/jpeg',q)};im.onerror=()=>res(file);im.src=URL.createObjectURL(file)})}
-async function sendImage(cid,file){if(!navigator.onLine)return toast('محتاج نت لإرسال الصور');toast('جاري رفع الصورة...');const ds=S.settings.datasaver;const b=await compress(file,ds?800:1280,ds?.5:.75);const gif=file.type==='image/gif';const url=await upload(b,gif?'gif':'jpg',gif?'image/gif':'image/jpeg');if(url)sendMsg(cid,{kind:'image',media_url:url,body:''})}
+async function sendImage(cid,file){toast('جاري رفع الصورة...');const ds=S.settings.datasaver;const b=await compress(file,ds?800:1280,ds?.5:.75);const gif=file.type==='image/gif';const url=await upload(b,gif?'gif':'jpg',gif?'image/gif':'image/jpeg');if(url)sendMsg(cid,{kind:'image',media_url:url,body:''})}
 function stickerFromImage(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.beginPath();x.roundRect(8,8,496,496,90);x.clip();const k=Math.max(512/im.width,512/im.height);x.drawImage(im,(512-im.width*k)/2,(512-im.height*k)/2,im.width*k,im.height*k);x.strokeStyle='#fff';x.lineWidth=14;x.stroke();c.toBlob(res,'image/png')};im.src=URL.createObjectURL(file)})}
 const Rec={};
 async function recStart(){try{Rec.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{toast('محتاج إذن المايك');return false}
@@ -180,11 +180,13 @@ async function logout(){await sb.auth.signOut();S.me=null;go('/login');location.
 async function boot(){
  const{data:{session}}=await sb.auth.getSession();
  if(!session){S.me=null;return viewAuth(location.hash==='#/signup'?'signup':'login')}
- const{data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
- if(!p){await sb.auth.signOut();return viewAuth('login')}
+ let p=null,perr=null;try{const r=await sb.from('profiles').select('*').eq('id',session.user.id).single();p=r.data;perr=r.error}catch(e){perr=e}
+ if(!p&&perr&&perr.code!=='PGRST116'){const c=load('mc_me',null);if(c&&c.id===session.user.id)p=c}
+ if(!p){if(perr&&perr.code==='PGRST116'){await sb.auth.signOut()}return viewAuth('login')}
  if(p.banned){await sb.auth.signOut();viewAuth('login');$('.err')&&($('.err').textContent='الحساب ده اتحظر');return}
- const{error}=await sb.rpc('register_device',{p_device:device()});
- if(error){await sb.auth.signOut();viewAuth('login');$('.err').textContent=/device_taken/.test(error.message)?'الجهاز ده مربوط بحساب تاني':error.message;return}
+ try{const{error}=await sb.rpc('register_device',{p_device:device()});
+ if(error&&/device_taken/.test(error.message)){await sb.auth.signOut();viewAuth('login');$('.err').textContent='الجهاز ده مربوط بحساب تاني';return}}catch(e){}
+ save('mc_me',p);
  S.me=p;S.profiles[p.id]=p;saveSettings();
  await loadAll();restoreQueued();startRealtime();flushQueue();
  setInterval(()=>{if(!S.me)return;sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',S.me.id)},60000);
