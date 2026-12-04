@@ -33,7 +33,17 @@ async function run(){
    P.addListener('progress',d=>{try{step(o,(mb(d.bytes)+' من '+mb(d.total)),d.percent||0)}catch(e){}});
   }
   step(o,'بدأ التنزيل...',0);
-  const r=await P.download({url:APK,fileName:'mochat-update.apk'});
+  let r=await P.download({url:APK,fileName:'mochat-update.apk'});
+  const exp=Number((window.__mcVer||{}).size||0);
+  if(exp>0&&Math.abs((r.bytes||0)-exp)>2048){
+   step(o,'الملف نزل ناقص — بنعيد التنزيل',0);
+   r=await P.download({url:APK+'?r='+Date.now(),fileName:'mochat-update.apk'});
+  }
+  if(exp>0&&Math.abs((r.bytes||0)-exp)>2048){
+   step(o,'الملف نزل ناقص تاني ('+mb(r.bytes)+' من '+mb(exp)+'). نزّله من المتصفح.',0);
+   o.act.replaceChildren(h('button',{class:'btn sec',onclick:()=>{o.s.remove();window.open(APK,'_blank')}},'نزّل من المتصفح'));
+   return;
+  }
   step(o,'التنزيل خلص ('+mb(r.bytes)+') — بنفتح المثبّت',100);
   await new Promise(x=>setTimeout(x,600));
   await install(P,r.path,o);
@@ -67,6 +77,7 @@ async function check(){
   const r=await fetch(VURL+'?t='+Date.now(),{cache:'no-store'});
   if(!r.ok)return;
   const v=await r.json();
+  window.__mcVer=v;
   const srv=parseInt(v.version||0,10);
   if(!srv||srv<=parseInt(APP_VER,10))return;
   if(localStorage.getItem('mc_upd')===String(srv))return;
