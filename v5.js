@@ -55,7 +55,7 @@
     if(!S.convs[data])await loadAll();go('/c/'+data)}catch(e){toast('تعذر فتح Mo AI: '+e.message)}
   };
   const _nc2=window.newChatSheet;
-  window.newChatSheet=function(){_nc2();const sh=[...document.querySelectorAll('.sheet')].pop();const box=sh&&sh.firstChild;if(!box||!box.append)return;
+  window.newChatSheet=function(){_nc2();if(!(S.settings&&S.settings.aiBot))return;const sh=[...document.querySelectorAll('.sheet')].pop();const box=sh&&sh.firstChild;if(!box||!box.append)return;
    box.append(opt('🤖','Mo AI — مساعد ذكي',()=>{sh.remove?sh.remove():0;aiOpen()}))};
   window.aiThink=function(cid,on){
    let el=document.getElementById('aithink');

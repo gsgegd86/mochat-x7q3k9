@@ -24,19 +24,7 @@ window.afterLoad=async function(){
 async function refreshMembers(cid){const{data}=await sb.from('members').select('*').eq('conversation_id',cid);if(data){S.members[cid]=data;const mine=data.find(x=>x.user_id===S.me.id);if(mine)Object.assign(S.myMem[cid],{muted:mine.muted,pinned:mine.pinned,archived:mine.archived})}}
 setInterval(async()=>{if(S.me&&S.cur.cid&&document.visibilityState==='visible'){await refreshMembers(S.cur.cid);renderMsgs()}},4000);
 
-/* ----- voice recording: clean capture ----- */
-window.recStart=async function(){
- try{Rec.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000}})}catch{toast('محتاج إذن المايك');return false}
- let src=Rec.stream;Rec.ctx=null;
- try{const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000});const s=ctx.createMediaStreamSource(Rec.stream);const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=14000;const cm=ctx.createDynamicsCompressor();cm.threshold.value=-26;cm.knee.value=24;cm.ratio.value=3;cm.attack.value=.005;cm.release.value=.2;const d=ctx.createMediaStreamDestination();s.connect(hp);hp.connect(lp);lp.connect(cm);cm.connect(d);src=d.stream;Rec.ctx=ctx}catch{src=Rec.stream}
- const mime=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/webm','audio/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
- Rec.once=false;Rec.mr=new MediaRecorder(src,mime?{mimeType:mime,audioBitsPerSecond:S.settings.datasaver?24000:48000}:undefined);Rec.chunks=[];Rec.mr.ondataavailable=e=>e.data.size&&Rec.chunks.push(e.data);Rec.mr.start(250);Rec.t0=Date.now();return true};
-window.recStop=function(send,cid){return new Promise(res=>{const mr=Rec.mr;if(!mr||mr.state==='inactive')return res();mr.onstop=async()=>{Rec.stream.getTracks().forEach(t=>t.stop());try{Rec.ctx&&Rec.ctx.close()}catch{}
- const dur=Math.max(1,Math.round((Date.now()-Rec.t0)/1000));
- if(send){if(dur<1)return res();const blob=new Blob(Rec.chunks,{type:mr.mimeType});if(false){}else{const ext=mr.mimeType.includes('mp4')?'m4a':mr.mimeType.includes('ogg')?'ogg':'webm';const type=mr.mimeType.split(';')[0];
-  if(Rec.once){const p=await upPath('vo',blob,ext,type);if(p)await sendMsg(cid,{kind:'voice',media_url:p,duration:dur,view_once:true})}
-  else{const url=await upload(blob,ext,type);if(url)await sendMsg(cid,{kind:'voice',media_url:url,duration:dur,reply_to:S.cur.reply?.id})}}}
- res()};mr.stop()})};
+/* ----- voice recording lives in app.js (single implementation) ----- */
 async function upPath(bucket,blob,ext,type){const path=`${S.me.id}/${Date.now()}-${crypto.randomUUID().slice(0,8)}.${ext}`;const{error}=await sb.storage.from(bucket).upload(path,blob,{contentType:type});if(error){toast('فشل الرفع: '+error.message);return null}return path}
 
 /* ----- attach sheet ----- */
