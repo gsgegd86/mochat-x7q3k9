@@ -328,6 +328,43 @@ if(_viewStories)window.viewStories=function(uid){
  }catch(e){}
 };
 
+
+/* ---------- admin: suspected duplicate accounts ---------- */
+async function renderSus(){
+ const adm=Q('#adm');if(!adm)return;
+ adm.replaceChildren(h('div',{class:'note'},'جاري التحميل...'));
+ const{data,error}=await sb.rpc('admin_dup_signups');
+ if(error){adm.replaceChildren(h('div',{class:'note'},error.message));return}
+ const box=[];
+ const row=u=>h('div',{class:'row glass'},av({name:u.name||u.username},'sm'),
+  h('div',{class:'grow'},h('div',{class:'t'},(u.name||u.username)+(u.banned?' ⛔':'')),h('div',{class:'s'},'@'+u.username+' · '+tm(u.created_at))),
+  h('button',{class:'chip',onclick:async()=>{if(!confirm((u.banned?'فك حظر ':'حظر ')+'@'+u.username+'؟'))return;await sb.rpc('admin_set_banned',{uid:u.id,b:!u.banned});viewAdmin()}},u.banned?'فك الحظر':'حظر'));
+ const group=(title,hint,arr,label)=>{
+  box.push(h('div',{class:'card glass'},h('b',null,title),h('div',{class:'note'},hint)));
+  if(!arr.length){box.push(h('div',{class:'note'},'مفيش اشتباه هنا')) ;return}
+  arr.forEach(g=>{
+   box.push(h('div',{class:'note',dir:'ltr',style:{marginTop:'6px'}},(label?label+': ':'')+String(g.key).slice(0,46)+' — '+g.n));
+   g.users.forEach(u=>box.push(row(u)));
+  });
+ };
+ group('🕵️ نفس الجهاز','أكتر من حساب مسجل من نفس الجهاز',data.by_device||[],'device');
+ group('🌐 نفس الشبكة','أكتر من حساب من نفس IP',data.by_ip||[],'ip');
+ box.push(h('div',{class:'card glass'},h('b',null,'آخر محاولات التسجيل')));
+ (data.recent||[]).forEach(r=>box.push(h('div',{class:'row'},h('div',{class:'grow'},h('div',{class:'t'},r.username||'-'),
+   h('div',{class:'s',dir:'ltr'},(r.result||'')+' · '+(r.ip||'-')+' · '+String(r.device||'-').slice(0,10))),h('span',{class:'s'},tm(r.at)))));
+ adm.replaceChildren(...box);
+}
+const _admin=window.viewAdmin;
+if(_admin)window.viewAdmin=async function(){
+ await _admin();
+ try{
+  const tabs=Q('#adm .atabs')||Q('#app .atabs')||Q('#app .tabs');if(!tabs)return;
+  const on=(S.cur.tab==='sus');
+  if(!Q('.mc-sus',tabs))tabs.append(h('button',{class:'chip mc-sus'+(on?' on':''),onclick:()=>{S.cur.tab='sus';viewAdmin()}},'🕵️ مشتبه فيهم'));
+  if(on)await renderSus();
+ }catch(e){}
+};
+
 /* ---------- tablet: two panes ---------- */
 function sideRow(cid){
  const l=lastMsg(cid),u=unread(cid),mm=S.myMem[cid]||{},cur=(location.hash||'').includes(cid);

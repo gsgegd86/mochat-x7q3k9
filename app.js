@@ -222,7 +222,7 @@ async function doSignup(f){
  if(pw.length<8)throw new Error('كلمة السر لازم 8 حروف على الأقل');
  const{data:chk,error:ce}=await sb.rpc('check_signup',{p_username:username,p_phone:phone,p_email:email,p_device:device()});
  if(ce)throw ce;if(chk!=='ok')throw new Error(bad[chk]);
- const{data,error}=await sb.auth.signUp({email,password:pw,options:{data:{name,username,phone}}});
+ const{data,error}=await sb.auth.signUp({email,password:pw,options:{data:{name,username,phone,device:device()}}});
  if(error)throw error;
  if(!data.session)throw new Error('اتبعتلك إيميل تأكيد. أكده وبعدين سجل دخول.');
  await boot();
