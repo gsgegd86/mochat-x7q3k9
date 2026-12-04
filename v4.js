@@ -166,7 +166,7 @@ window.enablePush=async function(silent){
   const j=sub.toJSON();const{error}=await sb.from('push_subs').upsert({user_id:S.me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
   if(error)throw error;localStorage.setItem('mc_push','1');return true}catch(e){console.warn('push',e&&e.message);return false}};
 function pushAsk(){if(!canPush()||!S.me||Notification.permission!=='default'||localStorage.getItem('mc_push_t')&&Date.now()-localStorage.getItem('mc_push_t')<2*864e5||$('.pushask'))return;
- const b=h('div',{class:'inst pushask glass'},h('div',{style:{fontSize:'30px'}},'🔔'),h('div',{class:'grow'},h('b',null,'فعّل الإشعارات'),h('span',null,'تعرف برسايلك حتى لو التطبيق مقفول')),h('button',{class:'btn sm',onclick:async()=>{b.remove();const ok=await enablePush();toast(ok?'الإشعارات اشتغلت ✅':'لم يتم التفعيل')}},'تفعيل'),h('button',{class:'ibtn',onclick:()=>{localStorage.setItem('mc_push_t',Date.now());b.remove()}},'✕'));document.body.append(b)}
+ const b=h('div',{class:'inst pushask glass'},h('div',{style:{fontSize:'30px'}},'🔔'),h('div',{class:'grow'},h('b',null,'فعّل الإشعارات'),h('span',null,'تنبيهات فورية والتطبيق مفتوح — إشعارات والتطبيق مقفول قريبًا')),h('button',{class:'btn sm',onclick:async()=>{b.remove();const ok=await enablePush();toast(ok?'الإشعارات اشتغلت ✅':'لم يتم التفعيل')}},'تفعيل'),h('button',{class:'ibtn',onclick:()=>{localStorage.setItem('mc_push_t',Date.now());b.remove()}},'✕'));document.body.append(b)}
 const _bt=window.boot;
 window.boot=async function(){await _bt.apply(this,arguments);if(S.me){setTimeout(()=>{if(Notification.permission==='granted')enablePush(true);else pushAsk()},2500)}};
 // swipe to reply

@@ -115,11 +115,10 @@ if(_viewAdmin)window.viewAdmin=async function(){
  try{
   if(!S.me.is_admin||S.cur.tab&&S.cur.tab!=='dash')return;
   const box=Q('#adm');if(!box)return;
-  const card=h('div',{class:'card glass'},h('b',null,'أدوات الأدمن'),h('div',{class:'note'},'ثيم لكل التطبيق · إعلان للكل · رد الدعم التلقائي'),
+  const card=h('div',{class:'card glass'},h('b',null,'أدوات الأدمن'),h('div',{class:'note'},'ثيم لكل التطبيق · إعلان للكل'),
    h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'8px'}},
     h('button',{class:'chip on',onclick:themePicker},'🎨 ثيم التطبيق'),
-    h('button',{class:'chip on',onclick:announceSheet},'📢 إشعار جماعي'),
-    h('button',{class:'chip on',onclick:arSheet},'💬 رد الدعم التلقائي')));
+    h('button',{class:'chip on',onclick:announceSheet},'📢 إشعار جماعي')));
   box.append(card);
  }catch(e){}
 };
