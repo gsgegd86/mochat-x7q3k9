@@ -83,6 +83,15 @@
    return r;
   };
  })();
+/* ---- APK download ---- */
+ (function(){
+  const APK='mochat.apk';
+  window.apkBtn=function(){return h('a',{class:'btn',href:APK,download:'MoChat.apk',style:{display:'block',textAlign:'center',textDecoration:'none',margin:'10px 0'}},'⬇️ نزّل تطبيق أندرويد (APK)')};
+  const _va5=window.viewAuth;
+  window.viewAuth=function(m){_va5(m);const a=document.querySelector('.auth');if(!a||a.querySelector('.apkdl'))return;
+   const w=h('div',{class:'apkdl'},apkBtn(),h('div',{class:'note',style:{textAlign:'center'}},'بعد التحميل افتح الملف وفعّل "التثبيت من مصدر غير معروف" لو طلب منك.'));a.append(w)};
+  const _sh=window.showInstall;window.showInstall=function(){};
+ })();
 /* ---- voice transcript (Groq) ---- */
  (function(){
   const _ve=window.voiceEl;
