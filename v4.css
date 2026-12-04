@@ -111,3 +111,9 @@
 @keyframes mcpop{0%,100%{transform:scale(1)}45%{transform:scale(1.07)}60%{transform:scale(.95)}}
 @keyframes mcblink{0%,92%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.06)}}
 @media (prefers-reduced-motion:reduce){.mcst svg,.mcst .eyes{animation:none!important}}
+/* voice transcript */
+.vwrap{display:flex;flex-direction:column;gap:6px}
+.trrow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.trbtn{font:inherit;font-size:12px;padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.35);color:inherit;cursor:pointer}
+.trbtn.done{opacity:.75}
+.trtext{display:none;font-size:13px;line-height:1.55;white-space:pre-wrap;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.42);width:100%}

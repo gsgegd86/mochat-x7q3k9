@@ -47,7 +47,32 @@
   const card=h('div',{class:'card glass'},h('b',null,'الروابط ('+urls.length+')'),urls.length?urls.slice(-30).reverse().map(x=>h('div',{class:'row',style:{padding:'8px 0'},onclick:()=>window.open(x.u,'_blank')},h('div',{style:{fontSize:'22px'}},'🔗'),h('div',{class:'grow',style:{direction:'ltr',textAlign:'left',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},x.u))):h('div',{class:'note'},'مفيش روابط لسه'));
   const media=$$('.card',sc).find(c=>c.innerText.includes('الوسائط'));
   if(media&&media.nextSibling)sc.insertBefore(card,media.nextSibling.nextSibling||null);else sc.append(card)};
- /* ---- Mo sticker pack (original art) ---- */
+ /* ---- voice transcript (Groq) ---- */
+ (function(){
+  const _ve=window.voiceEl;
+  window.voiceEl=function(m){
+   const v=_ve(m);
+   const out=h('div',{class:'trtext'});
+   const cached=localStorage.getItem('mc_tr_'+m.id);
+   if(cached){out.textContent=cached;out.style.display='block'}
+   const btn=h('button',{class:'trbtn'},'نص');
+   btn.onclick=async ev=>{ev.stopPropagation();if(btn.disabled)return;
+    btn.disabled=true;btn.textContent='...';
+    try{
+     const{data,error}=await sb.functions.invoke('transcribe',{body:{message_id:m.id}});
+     if(error)throw new Error(error.message||'خطأ في الاتصال');
+     if(!data||data.error)throw new Error((data&&data.error)||'تعذر التحويل');
+     const t=(data.text||'').trim();
+     out.textContent=t||'(مفيش كلام مفهوم)';out.style.display='block';
+     if(t)localStorage.setItem('mc_tr_'+m.id,t);
+     btn.textContent='✓';btn.classList.add('done');
+    }catch(e){btn.disabled=false;btn.textContent='نص';toast('تعذر تحويل الصوت: '+e.message)}
+   };
+   const row=h('div',{class:'trrow'},btn,out);
+   return h('div',{class:'vwrap'},v,row);
+  };
+ })();
+/* ---- Mo sticker pack (original art) ---- */
  const COL={blue:['#6c5ce7','#a29bfe'],cyan:['#00b8d9','#74e3f5'],pink:['#ff5fa2','#ffb3d1'],yellow:['#ffb300','#ffe082'],green:['#12b886','#8ce99a'],red:['#fa5252','#ffa8a8'],orange:['#ff922b','#ffd8a8'],gray:['#868e96','#ced4da']};
  const BLOB='M80 14c35 0 65 20 70 51 4 24-7 37-2 55 4 15-9 34-35 38-15 2-24-4-35-4-13 0-22 9-40 4-29-8-38-43-28-73 7-21-4-32 6-52 10-20 35-19 64-19z';
  const E={
