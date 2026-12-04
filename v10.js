@@ -148,7 +148,9 @@ async function initPush(){
    try{await sb.from('device_tokens').upsert({user_id:S.me.id,token:t.value,platform:'android',updated_at:new Date().toISOString()})}catch(e){}
   });
   P.addListener('registrationError',()=>{});
+  try{await P.createChannel({id:'mochat',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:1,sound:'default'})}catch(e){}
   P.addListener('pushNotificationReceived',n=>{try{toast('🔔 '+((n.title||'')+': '+(n.body||'')))}catch(e){}});
+  P.addListener('pushNotificationActionPerformed',a=>{try{const c=a&&a.notification&&a.notification.data&&a.notification.data.conversation_id;if(c){loadAll().then(()=>go('/c/'+c))}}catch(e){}});
   await P.register();
  }catch(e){}
 }
