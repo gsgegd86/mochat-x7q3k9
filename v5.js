@@ -47,7 +47,41 @@
   const card=h('div',{class:'card glass'},h('b',null,'الروابط ('+urls.length+')'),urls.length?urls.slice(-30).reverse().map(x=>h('div',{class:'row',style:{padding:'8px 0'},onclick:()=>window.open(x.u,'_blank')},h('div',{style:{fontSize:'22px'}},'🔗'),h('div',{class:'grow',style:{direction:'ltr',textAlign:'left',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},x.u))):h('div',{class:'note'},'مفيش روابط لسه'));
   const media=$$('.card',sc).find(c=>c.innerText.includes('الوسائط'));
   if(media&&media.nextSibling)sc.insertBefore(card,media.nextSibling.nextSibling||null);else sc.append(card)};
- /* ---- voice transcript (Groq) ---- */
+ /* ---- Mo AI bot ---- */
+ (function(){
+  const BOTTITLE='__ai__';
+  window.aiOpen=async function(){
+   try{const{data,error}=await sb.rpc('ai_chat');if(error)throw new Error(error.message);
+    if(!S.convs[data])await loadAll();go('/c/'+data)}catch(e){toast('تعذر فتح Mo AI: '+e.message)}
+  };
+  const _nc2=window.newChatSheet;
+  window.newChatSheet=function(){_nc2();const sh=[...document.querySelectorAll('.sheet')].pop();const box=sh&&sh.firstChild;if(!box||!box.append)return;
+   box.append(opt('🤖','Mo AI — مساعد ذكي',()=>{sh.remove?sh.remove():0;aiOpen()}))};
+  window.aiThink=function(cid,on){
+   let el=document.getElementById('aithink');
+   if(on){if(!el){el=document.createElement('div');el.id='aithink';el.className='msg ot aith';
+     el.innerHTML='<span class="dots"><i></i><i></i><i></i></span><span class="aithlbl">Mo AI بيفكر...</span>';
+     const box=document.getElementById('msgs');if(box){box.append(el);box.scrollTop=box.scrollHeight}}}
+   else if(el)el.remove();
+  };
+  window.aiAsk=async function(cid){
+   S.aiBusy=S.aiBusy||{};if(S.aiBusy[cid])return;S.aiBusy[cid]=true;
+   aiThink(cid,true);
+   try{
+    const{data,error}=await sb.functions.invoke('ai',{body:{conversation_id:cid}});
+    if(error)throw new Error(error.message||'خطأ في الاتصال');
+    if(data&&data.error)throw new Error(data.message||data.error);
+   }catch(e){toast('Mo AI: '+e.message)}
+   aiThink(cid,false);S.aiBusy[cid]=false;
+  };
+  const _sm=window.sendMsg;
+  window.sendMsg=async function(cid,o){
+   const r=await _sm(cid,o);
+   try{const c=conv(cid);if(c&&c.title===BOTTITLE&&(!o||!o.kind||o.kind==='text'))aiAsk(cid)}catch(e){}
+   return r;
+  };
+ })();
+/* ---- voice transcript (Groq) ---- */
  (function(){
   const _ve=window.voiceEl;
   window.voiceEl=function(m){
