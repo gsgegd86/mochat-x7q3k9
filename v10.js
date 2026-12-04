@@ -1,7 +1,7 @@
 /* Mo Chat v10 — admin themes, contact rename, hidden admin/AI, story shine, announce, push tokens */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='27';window.MC_APP_VER=APP_VER;
+const APP_VER='28';window.MC_APP_VER=APP_VER;
 const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const HIDDEN=/^(moai|mo_ai|mo-ai|echo_bot|echo|support_bot)$/i;
 const isHidden=p=>!p||p.is_admin||HIDDEN.test(p.username||'');
@@ -13,6 +13,15 @@ const THEMES={
  gold:{n:'ذهبي',v:{'--acc':'#c99a2e','--acc2':'#e8c05a','--me1':'#d4a72c','--me2':'#f5d97a','--bg1':'#fff8e1','--bg2':'#fdf0d5','--bg3':'#fff3e0'}},
  ruby:{n:'ياقوت',v:{'--acc':'#e03131','--acc2':'#f06595','--me1':'#e8590c','--me2':'#f783ac','--bg1':'#fff0f0','--bg2':'#ffe3f1','--bg3':'#ffe8e8'}},
  ocean:{n:'محيط',v:{'--acc':'#1c7ed6','--acc2':'#22b8cf','--me1':'#1971c2','--me2':'#66d9e8','--bg1':'#e7f5ff','--bg2':'#d0ebff','--bg3':'#e3fafc'}},
+ candy:{n:'كاندي',v:{'--acc':'#e64980','--acc2':'#f783ac','--me1':'#d6336c','--me2':'#f06595','--bg1':'#fff0f6','--bg2':'#ffe3ef','--bg3':'#f3d9fa','--bubble-r':'24px'}},
+ rose:{n:'ورد جوري',v:{'--acc':'#c2255c','--acc2':'#faa2c1','--me1':'#a61e4d','--me2':'#e64980','--bg1':'#fff5f8','--bg2':'#ffe9f0','--bg3':'#ffe3e3','--bubble-r':'26px'}},
+ mint:{n:'نعناع',v:{'--acc':'#0ca678','--acc2':'#63e6be','--me1':'#099268','--me2':'#38d9a9','--bg1':'#e6fcf5','--bg2':'#d3f9d8','--bg3':'#e3fafc','--bubble-r':'18px'}},
+ sunset:{n:'غروب',v:{'--acc':'#e8590c','--acc2':'#ffa94d','--me1':'#d9480f','--me2':'#ff922b','--bg1':'#fff4e6','--bg2':'#ffe8cc','--bg3':'#ffe3e3','--bubble-r':'22px'}},
+ violet:{n:'بنفسجي ليلي',v:{'--acc':'#9775fa','--acc2':'#4dabf7','--me1':'#7950f2','--me2':'#4c6ef5','--bg1':'#12102a','--bg2':'#151a33','--bg3':'#241b3d','--ink':'#f3f1ff','--mute':'#a9a6cc','--glass':'rgba(40,38,72,.55)','--glass2':'rgba(48,46,86,.8)','--stroke':'rgba(255,255,255,.12)','--other':'rgba(60,58,100,.8)','--bubble-r':'20px'}},
+ sand:{n:'رملي',v:{'--acc':'#b07d2b','--acc2':'#e0b552','--me1':'#a1671f','--me2':'#d9a441','--bg1':'#fdf6ec','--bg2':'#f7ead3','--bg3':'#f2e3c9','--bubble-r':'16px'}},
+ forest:{n:'غابة',v:{'--acc':'#2f9e44','--acc2':'#8ce99a','--me1':'#2b8a3e','--me2':'#51cf66','--bg1':'#ebfbee','--bg2':'#d3f9d8','--bg3':'#e6fcf5','--bubble-r':'20px'}},
+ graphite:{n:'جرافيت',v:{'--acc':'#868e96','--acc2':'#adb5bd','--me1':'#495057','--me2':'#868e96','--bg1':'#f1f3f5','--bg2':'#e9ecef','--bg3':'#dee2e6','--bubble-r':'14px'}},
+ sky:{n:'سما',v:{'--acc':'#1c7ed6','--acc2':'#74c0fc','--me1':'#1864ab','--me2':'#339af0','--bg1':'#e7f5ff','--bg2':'#d0ebff','--bg3':'#e3fafc','--bubble-r':'22px'}},
  night:{n:'ليلي',v:{'--acc':'#845ef7','--acc2':'#5c7cfa','--me1':'#7048e8','--me2':'#4c6ef5','--bg1':'#0f172a','--bg2':'#131a33','--bg3':'#1e1b4b','--ink':'#f1f0ff','--mute':'#a5a3c8','--glass':'rgba(40,38,72,.55)','--glass2':'rgba(48,46,86,.8)','--stroke':'rgba(255,255,255,.12)','--other':'rgba(60,58,100,.8)'}}
 };
 let curTheme='def';

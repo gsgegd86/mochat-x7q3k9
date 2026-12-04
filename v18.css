@@ -1,0 +1,51 @@
+/* Mo Chat v18 — colour studio, per-chat wallpaper, tablet layout */
+:root{--me-ink:#fff;--bubble-r:20px;--glass-blur:22px}
+.msg{border-radius:var(--bubble-r)!important}
+.msg.me{color:var(--me-ink,#fff)!important}
+.glass{backdrop-filter:blur(var(--glass-blur)) saturate(1.6)!important;-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.6)!important}
+#wallbg{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;opacity:.9;display:none}
+#app{position:relative;z-index:1}
+
+/* colour studio */
+.csw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.csw div{border-radius:18px;height:64px;display:grid;place-items:end center;font-size:11px;font-weight:800;color:#fff;padding-bottom:6px;cursor:pointer;box-shadow:0 6px 18px rgba(60,50,140,.18)}
+.csw div.on{outline:3px solid #fff;box-shadow:0 0 0 3px var(--acc)}
+.slider{width:100%;margin:8px 0}
+.prev{margin-top:10px;border-radius:20px;padding:12px}
+.prev .b1{max-width:78%;margin-inline-start:auto;padding:9px 12px;border-radius:var(--bubble-r);color:var(--me-ink);background:linear-gradient(135deg,var(--me1),var(--me2));font-size:13px}
+.prev .b2{max-width:78%;margin-top:8px;padding:9px 12px;border-radius:var(--bubble-r);background:var(--other);border:1px solid var(--stroke);font-size:13px}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.wall div{height:70px;border-radius:14px;cursor:pointer;border:2px solid transparent}
+.wall div.on{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
+
+/* tablet / Tab A7 (respects the existing two-pane layout) */
+@media (min-width:860px){
+ body{padding:14px 0}
+ #app:not(.mc-wide){max-width:760px;border-radius:30px;overflow:hidden;box-shadow:0 24px 70px rgba(40,30,90,.28)}
+ .scroll{padding:6px 18px 96px}
+ .msgs{padding:12px 18px}
+ .top{margin:14px 14px 8px;padding:14px 18px}
+ .top h1{font-size:22px}
+ .msg{max-width:72%;font-size:15.5px}
+ .row{padding:13px 16px;border-radius:22px}
+ .row .t{font-size:16px}
+ .row .s{font-size:14px}
+ .av{width:54px;height:54px;font-size:21px}
+ .av.sm{width:40px;height:40px;font-size:16px}
+ .bnav{margin:8px 14px 14px;padding:10px 6px;border-radius:26px}
+ .sheet .glass{max-width:640px;margin:0 auto;border-radius:26px}
+ .strip{padding:4px 18px 10px;gap:16px}
+ .fab{width:64px;height:64px;font-size:30px;bottom:26px;inset-inline-start:26px}
+ .inp{font-size:17px;padding:15px 18px}
+}
+/* two-pane: keep the conversation readable, centred in the main pane */
+@media (min-width:860px){
+ .mc-wide .mc-main .msgs,.mc-wide .mc-main #comp,.mc-wide .mc-main .top,.mc-wide .mc-main .comp{max-width:820px;width:100%;margin-inline:auto}
+ .mc-wide .mc-main .msg{max-width:68%}
+ .mc-wide .mc-main .msgs{display:flex;flex-direction:column}
+ .mc-wide .mc-side{width:360px;flex:0 0 360px}
+}
+@media (min-width:860px) and (orientation:landscape){
+ #app:not(.mc-wide){max-width:1040px;height:calc(100dvh - 28px)}
+ .msg{max-width:60%}
+}
