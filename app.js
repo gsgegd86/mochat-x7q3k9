@@ -310,7 +310,7 @@ function albumize(box,cid){const kids=[...box.children];let i=0;
    while(j<kids.length){const m2=msgBy(kids[j],cid);if(m2&&m2.kind==='image'&&m2.body===tag){grp.push(kids[j]);j++}else break}
    if(grp.length>1){const w=document.createElement('div');w.className='album '+(grp[0].classList.contains('me')?'me':'ot');box.insertBefore(w,grp[0]);grp.forEach(g=>{g.classList.add('alb');w.append(g)});i=j;continue}}
   i++}}
-const disLbl=s=>s>=604800?'أسبوع':s>=86400?'يوم':s>=3600?'ساعة':'دقيقة';
+const disLbl=s=>(window.MC_DIS&&MC_DIS.lbl)?MC_DIS.lbl(s):(s>=604800?'أسبوع':s>=86400?'يوم':s>=3600?'ساعة':'دقيقة');
 function renderMsgs(first){
  const cid=S.cur.cid;const box=$('#msgs');if(!box||!conv(cid))return;
  const c=conv(cid);const nearBottom=first||box.scrollHeight-box.scrollTop-box.clientHeight<140;
@@ -459,7 +459,7 @@ function buildComposer(){
  }
 
  const stk=h('button',{class:'ibtn',onclick:()=>stickerSheet(cid,stkI),'aria-label':'ستيكرات'},'😊');
- box.replaceChildren(h('div',{class:'comp glass'},stk,h('button',{class:'ibtn',onclick:()=>attachSheet(cid,fileI),'aria-label':'إرفاق'},'📎'),ta,sendB,mic,fileI,stkI));
+ box.replaceChildren(h('div',{class:'comp glass'},stk,h('button',{class:'ibtn',onclick:()=>attachSheet(cid,fileI),'aria-label':'إرفاق'},'＋'),ta,sendB,mic,fileI,stkI));
  if(ta.value)swap();
  vdGet(cid).then(d=>{if(!d||!d.blob)return;if(S.cur.cid!==cid)return;const cc=document.getElementById('comp');if(!cc||document.getElementById('vdraft'))return;cc.append(voiceDraftBar(cid))});
 }
@@ -480,7 +480,7 @@ function viewInfo(cid){
   srow('🗄️','أرشفة الشات','',sw(!!mm.archived,async v=>{mm.archived=v;await sb.from('members').update({archived:v}).eq('conversation_id',cid).eq('user_id',S.me.id)})),
   srow('📞','مكالمات','قريبًا',h('span'),()=>toast('المكالمات قريبًا')),
   srow('📌','تثبيت الشات في القايمة','',sw(mm.pinned,async v=>{mm.pinned=v;await sb.from('members').update({pinned:v}).eq('conversation_id',cid).eq('user_id',S.me.id)})),
-  srow('⏳','رسائل مؤقتة','بتختفي بعد: '+(c.disappearing_secs?disLbl(c.disappearing_secs):'إيقاف'),h('span'),()=>{if(!isAdm&&c.is_group)return toast('للمشرفين فقط');const s=sheet(disOpts.map(([v,l])=>opt('⏳',l,async()=>{s.close();await sb.from('conversations').update({disappearing_secs:v||null}).eq('id',cid);c.disappearing_secs=v||null;route()})))}),
+  
   h('div',{class:'card glass'},h('b',null,'الوسائط'),h('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'6px',marginTop:'8px'}},imgs.length?imgs.map(m=>h('img',{src:m.media_url,style:{width:'100%',aspectRatio:'1',objectFit:'cover',borderRadius:'12px'},onclick:()=>window.open(m.media_url)})):h('div',{class:'note'},'مفيش وسائط'))),
   filesCard(cid),
  )];
