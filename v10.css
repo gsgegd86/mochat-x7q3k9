@@ -1,0 +1,35 @@
+/* Mo Chat v10 — story shine, announcements, theme accents */
+.strip .stry{position:relative}
+.strip .stry>div{position:relative;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 14px rgba(108,92,231,.45);animation:mcglow 2.8s ease-in-out infinite}
+.strip .stry>div:before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,var(--acc),var(--acc2),#fff,var(--acc));filter:blur(5px);opacity:.55;animation:mcspin 5s linear infinite;z-index:-1}
+@keyframes mcglow{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 12px rgba(108,92,231,.4)}50%{box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 26px rgba(0,196,255,.7)}}
+@keyframes mcspin{to{transform:rotate(360deg)}}
+.vov:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 48%,transparent 60%);background-size:250% 250%;animation:mcshine 5s linear infinite}
+@keyframes mcshine{0%{background-position:120% 0}100%{background-position:-40% 0}}
+.annbar{border-radius:20px;padding:12px 14px;margin:6px 0;display:flex;gap:10px;align-items:flex-start;background:linear-gradient(135deg,rgba(108,92,231,.18),rgba(0,184,217,.18));border:1px solid var(--stroke)}
+.annbar b{display:block;font-size:14px}
+.annbar span{font-size:13px;color:var(--mute)}
+.annbar button{margin-inline-start:auto;font-size:18px;opacity:.7}
+.thsw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.thsw div{border-radius:16px;padding:10px 6px;text-align:center;font-size:12px;border:1px solid var(--stroke);cursor:pointer}
+.thsw i{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 6px}
+html,body{font-family:var(--mc-font,system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif)}
+.snap{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
+.sb{background:var(--glass2);border:1px solid var(--stroke);border-radius:14px;padding:8px 10px;font-size:13px}
+.sb .sw{font-size:11px;color:var(--mute);margin-bottom:3px;font-weight:700}
+.sb.rep{outline:2px solid var(--danger)}
+.sb.me{background:linear-gradient(135deg,rgba(108,92,231,.18),rgba(0,184,217,.18))}
+/* v11 polish: smoother motion, lighter paint */
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+#app{animation:mcIn .22s ease-out}
+@keyframes mcIn{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row,.ibtn,.chip,.btn,.fab,.av,.stat,.card{transition:transform .14s ease,background .18s ease,box-shadow .18s ease,opacity .18s ease}
+.row:active,.chip:active,.btn:active{transform:scale(.985)}
+.fab:active{transform:scale(.94)}
+.sheet .glass{animation:mcUp .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes mcUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.scroll{overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.scroll>*{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.msg{will-change:transform}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
