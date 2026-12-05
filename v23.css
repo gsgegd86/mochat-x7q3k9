@@ -19,9 +19,14 @@
 #msgs[data-anim="none"] .msg{animation:none}
 @keyframes mcMsgPop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.02);opacity:1}100%{transform:scale(1)}}
 @keyframes mcMsgFade{0%{opacity:0}100%{opacity:1}}
-/* one-time glow on a chat he is not looking at */
-.mc-glow{animation:mcGlow 1.35s ease-out 2}
-@keyframes mcGlow{0%{box-shadow:0 0 0 0 transparent}35%{box-shadow:0 0 0 2px var(--acc),0 0 26px 8px var(--acc2)}100%{box-shadow:0 0 0 0 transparent}}
+/* one-time glow on a chat he is not looking at (transform + opacity only, one shot) */
+#clist .row{position:relative}
+.mc-glow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(90deg,rgba(108,92,231,.20),rgba(108,92,231,.04));opacity:0;
+  animation:mcGlow 1s ease-out 1 both}
+@keyframes mcGlow{0%{opacity:0;transform:scale(.98)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+html.no-motion .mc-glow::after{animation:none!important;opacity:0!important}
+@media (prefers-reduced-motion:reduce){.mc-glow::after{animation:none!important;opacity:0!important}}
 /* settings rows: no empty trailing box when a row has no value */
 .row>span:empty,.srow>span:empty{display:none}
 .row .grow+span:empty{display:none}

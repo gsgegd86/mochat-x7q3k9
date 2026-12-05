@@ -31,7 +31,7 @@ function isSaved(cid){const c=conv(cid);return !!c&&!c.is_group&&c.title==='__sa
 function title(cid){const c=conv(cid);if(isSaved(cid))return '🔖 رسائلي المحفوظة';if(c.is_group)return c.title||'مجموعة';const o=other(cid);return o?(o.name||o.username):'...'}
 function cAv(cid,cls){const c=conv(cid);if(isSaved(cid))return av({name:'🔖'},cls);return c.is_group?av({name:c.title,avatar_url:c.avatar_url},cls):av(other(cid),cls)}
 const iAmOnline=p=>p&&!p.hide_last_seen&&Date.now()-T(p.last_seen)<120000;
-function seenTxt(p){if(!p||p.hide_last_seen)return '';if(iAmOnline(p))return 'متصل الآن';return 'آخر ظهور '+dayLbl(p.last_seen)+' '+tm(p.last_seen)}
+function seenTxt(p){if(!p||p.hide_last_seen)return '';if(iAmOnline(p))return 'فاتح حالياً';return 'آخر ظهور '+dayLbl(p.last_seen)+' '+tm(p.last_seen)}
 function vis(cid){const hid=S.hidden;const now=Date.now();return(S.msgs[cid]||[]).filter(m=>!hid.has(m.id)&&(!m.expires_at||T(m.expires_at)>now))}
 function lastMsg(cid){const a=vis(cid);return a[a.length-1]}
 function unread(cid){const lr=T(S.myMem[cid].last_read_at);return vis(cid).filter(m=>m.sender_id!==S.me.id&&m.kind!=='system'&&T(m.created_at)>lr).length}
@@ -102,6 +102,7 @@ function startRealtime(){
   if(p.eventType==='UPDATE'){const a=S.members[p.new.conversation_id];if(a){const i=a.findIndex(x=>x.user_id===p.new.user_id);if(i>=0)a[i]=p.new;refreshView()}}
   else{await loadAll();refreshView()}})
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversations'},p=>{if(S.convs[p.new.id]){Object.assign(S.convs[p.new.id],p.new);refreshView()}})
+ .on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},p=>{const u=p.new;if(u&&u.id){S.profiles[u.id]=Object.assign(S.profiles[u.id]||{},u);try{refreshView()}catch(e){}}})
  .on('broadcast',{event:'typing'},({payload})=>{if(payload.uid===S.me.id)return;S.typing[payload.cid]=Date.now();(S.typingK=S.typingK||{})[payload.cid]=payload.k||'';refreshView();setTimeout(refreshView,3200)})
  .subscribe();
  startTypingChannel();

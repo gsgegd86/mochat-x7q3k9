@@ -193,8 +193,37 @@ window.voiceEl=function(m){
  function stopOthers(){QA('audio').forEach(x=>{if(x!==a)try{x.pause()}catch(e){}})}
  const root=h('div',{class:'voice','data-vid':m.id});
  const setPlaying=on=>{root.classList.toggle('on',!!on);pl.textContent=on?'⏸':'▶';pl.setAttribute('aria-label',on?'إيقاف مؤقت':'تشغيل')};
- pl.onclick=ev=>{ev.stopPropagation();
-  if(a.paused){stopOthers();a.play().then(()=>setPlaying(true)).catch(()=>toast('تعذر التشغيل'))}else a.pause()};
+ let loadingVoice=false;
+ async function ensureVoiceSrc(){
+  if(a.dataset.mcReady==='1')return true;
+  if(loadingVoice)return false;
+  loadingVoice=true;
+  try{
+   let r=null;
+   try{const c=await caches.open('mc-audio');r=await c.match(m.media_url)}catch(e){}
+   if(!r){
+    try{const n=await fetch(m.media_url,{mode:'cors'});if(n&&n.ok){r=n;try{const c=await caches.open('mc-audio');await c.put(m.media_url,n.clone())}catch(e){}}}catch(e){}
+   }
+   if(!r)return false;
+   const b=await r.blob();
+   if(!b.size)return false;
+   a.src=URL.createObjectURL(b);
+   a.dataset.mcReady='1';
+   return true;
+  }catch(e){return false}
+  finally{loadingVoice=false}
+ }
+ pl.onclick=async ev=>{ev.stopPropagation();
+  if(!a.paused){a.pause();return}
+  stopOthers();
+  if(a.dataset.mcReady!=='1'){
+   pl.textContent='…';
+   const ok=await ensureVoiceSrc();
+   if(!ok){pl.textContent='▶';setPlaying(false);toast('الرسالة الصوتية دي محتاجة نت أول مرة عشان تتحمّل، وبعد كده بتشتغل أوفلاين');return}
+   setPlaying(false);pl.textContent='▶';
+  }
+  a.play().then(()=>setPlaying(true)).catch(()=>{pl.textContent='▶';setPlaying(false);toast('مش قادر أشغّل الصوت على الجهاز ده')});};
+ a.onerror=()=>{try{a.dataset.mcReady='';setPlaying(false);pl.textContent='▶'}catch(e){}};
  a.onplay=()=>{setPlaying(true);window.MC_PLAYING={cid:m.conversation_id,id:m.id}};
  a.onpause=()=>setPlaying(false);
  a.onended=()=>{setPlaying(false);pg.style.width='0';window.MC_PLAYING=null;autoNext(m)};
