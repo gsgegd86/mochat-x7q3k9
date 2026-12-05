@@ -1,0 +1,95 @@
+/* Mo Chat v21 — batch: fonts+weights, bubbles, wallpaper image, media, voice, flash, loaders, cards */
+html,body{font-weight:var(--mc-fw,400)}
+
+/* ---------- font weight chips ---------- */
+.mcfw{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+
+/* ---------- bubble appearance ---------- */
+[data-bubble=glass] .msg.ot{background:var(--other)}
+[data-bubble=solid] .msg.ot{background:var(--glass2);backdrop-filter:none}
+[data-bubble=solid] .msg.me{background:linear-gradient(135deg,var(--me1),var(--me2));backdrop-filter:none}
+[data-bubble=clear] .msg.ot{background:color-mix(in srgb,var(--other) 55%,transparent)}
+[data-bubble=clear] .msg.me{opacity:.92}
+[data-bubble=dark] .msg.ot{background:rgba(18,16,38,.86);color:#f2f0ff;border-color:rgba(255,255,255,.14);backdrop-filter:blur(10px)}
+[data-bubble=dark] .msg.me{background:linear-gradient(135deg,#2b2550,#1d2a52);color:#fff}
+[data-bubble=plain] .msg{backdrop-filter:none;box-shadow:none;border:1px solid var(--stroke)}
+[data-bubble=plain] .msg.me{background:var(--me1)}
+[data-bubble=plain] .msg.ot{background:var(--glass2)}
+
+/* ---------- chat background image ---------- */
+.chat{position:relative}
+.mc-bglayer{position:absolute;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;border-radius:inherit}
+.mc-bglayer.mc-dim{background-color:#000}
+.chat.mc-hasbg .msgs{background:transparent!important}
+.chat.mc-hasbg .msgs,.chat.mc-hasbg #comp,.chat.mc-hasbg #pinbox,.chat.mc-hasbg #sbar{position:relative;z-index:1}
+.chat.mc-hasbg #comp .comp,.chat.mc-hasbg #comp{background:transparent}
+
+/* ---------- smoother motion ---------- */
+.msg{animation:mcMsgIn .22s cubic-bezier(.22,1,.36,1)}
+@keyframes mcMsgIn{from{opacity:.001;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.msgs{scroll-behavior:smooth}
+.sheet .glass{animation:mcSheet .24s cubic-bezier(.22,1,.36,1)}
+@keyframes mcSheet{from{transform:translateY(18px);opacity:.001}to{transform:none;opacity:1}}
+.row,.chip,.btn,.ibtn,.send{transition:transform .16s ease,background-color .18s ease,box-shadow .2s ease,opacity .2s ease}
+.row:active,.chip:active,.btn:active{transform:scale(.985)}
+#clist .row{transition:transform .18s ease,box-shadow .2s ease}
+
+/* ---------- flash on arrival ---------- */
+#msgs.mc-flash{animation:mcFlash .85s ease-out}
+@keyframes mcFlash{0%{box-shadow:inset 0 0 0 2px rgba(108,92,231,.55),inset 0 0 90px rgba(108,92,231,.22)}60%{box-shadow:inset 0 0 0 2px rgba(108,92,231,.18),inset 0 0 40px rgba(108,92,231,.08)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+ .msg,.sheet .glass,#msgs.mc-flash{animation:none!important}
+ .msgs{scroll-behavior:auto}
+}
+
+/* ---------- voice bubble (solid, clearer) ---------- */
+.voice{display:flex;align-items:center;gap:10px;min-width:212px;padding:2px 0}
+.voice .pl{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.34);display:grid;place-items:center;font-size:16px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.msg.me .voice .pl{background:rgba(255,255,255,.42)}
+.msg.ot .voice .pl{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.voice .wv{flex:1;height:26px;border-radius:8px;overflow:hidden;position:relative;background:rgba(255,255,255,.18);display:flex;align-items:center}
+.msg.ot .voice .wv{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.voice .wv b{position:absolute;inset:0;display:flex;align-items:center;gap:2px;padding:0 6px;opacity:.55}
+.voice .wv b i{flex:1;background:currentColor;border-radius:2px;display:block}
+.voice .wv i.pg{position:relative;display:block;height:100%;width:0;background:rgba(255,255,255,.28)}
+.msg.ot .voice .wv i.pg{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.voice .sp{font-size:11px;padding:3px 8px;border-radius:11px;background:rgba(255,255,255,.3);border:0;color:inherit}
+
+/* ---------- media ---------- */
+.msg img.pic{max-width:250px;width:auto;max-height:320px;object-fit:cover;border-radius:14px;display:block;margin-bottom:3px;background:rgba(0,0,0,.06);cursor:zoom-in}
+.msg .mc-vid{max-width:250px;border-radius:14px;display:block;margin-bottom:3px;background:#000}
+.album .msg img.pic{max-width:100%;height:100%;object-fit:cover;border-radius:8px}
+.mc-viewer{position:fixed;inset:0;z-index:99990;background:rgba(8,6,20,.96);display:flex;align-items:center;justify-content:center;animation:mcFade .18s ease-out}
+@keyframes mcFade{from{opacity:.001}to{opacity:1}}
+.mc-viewer img,.mc-viewer video{max-width:96vw;max-height:86vh;object-fit:contain;border-radius:10px}
+.mc-viewer .x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));inset-inline-end:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px}
+.mc-viewer .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px}
+.mc-viewer .nav.l{inset-inline-start:10px}.mc-viewer .nav.r{inset-inline-end:10px}
+.mc-viewer .cap{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));color:#fff;font-size:12.5px;opacity:.85}
+
+/* ---------- loading / progressive ---------- */
+.mc-more{display:block;margin:10px auto;padding:9px 16px;border-radius:16px;border:1px solid var(--stroke);background:var(--glass);color:var(--ink);font-size:13px}
+.mc-more[disabled]{opacity:.6}
+.mc-loading{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto;color:var(--mute);font-size:12.5px}
+.mc-loading i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);border-top-color:transparent;animation:mcSpin .8s linear infinite;display:block}
+@keyframes mcSpin{to{transform:rotate(360deg)}}
+.mc-skel{height:34px;border-radius:16px;background:linear-gradient(90deg,var(--glass),var(--glass2),var(--glass));background-size:200% 100%;animation:mcSk 1.2s linear infinite;margin:6px 0}
+@keyframes mcSk{to{background-position:-200% 0}}
+
+/* ---------- style card + live location card ---------- */
+.mc-style{min-width:210px}
+.mc-style .pv{height:52px;border-radius:14px;margin:6px 0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:700}
+.mc-loc{min-width:220px}
+.mc-loc .mp{height:110px;border-radius:14px;margin:6px 0;background:linear-gradient(135deg,#dff3e4,#cfe8ff);position:relative;overflow:hidden;display:grid;place-items:center;font-size:30px}
+.mc-loc .mp span{position:absolute;bottom:6px;inset-inline-start:8px;font-size:10.5px;color:#2b3a55;opacity:.8;background:rgba(255,255,255,.7);padding:1px 6px;border-radius:8px}
+.mc-loc .live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#e03131}
+.mc-loc .live i{width:7px;height:7px;border-radius:50%;background:#e03131;animation:mcPulse 1.2s infinite}
+@keyframes mcPulse{50%{opacity:.25}}
+
+/* ---------- admin alert badge ---------- */
+.bnav button{position:relative}
+.mc-abadge{position:absolute;top:2px;inset-inline-end:6px;min-width:16px;height:16px;border-radius:9px;background:#e03131;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;font-weight:700}
+.mc-adminbar{margin:0 0 8px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(224,49,49,.14),rgba(108,92,231,.12));border:1px solid rgba(224,49,49,.25);font-size:13px}
+
+/* ---------- pdf preview window ---------- */
+.mc-pdfwrap{max-width:760px;margin:0 auto}

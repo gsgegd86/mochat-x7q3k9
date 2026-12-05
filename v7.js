@@ -133,7 +133,7 @@ if(_me)window.viewMe=function(){
 
 /* ---------- haptics on actions ---------- */
 const _send=window.sendMsg;
-window.sendMsg=async function(cid,o){const r=await _send(cid,o);mcHaptic('send');return r};
+window.sendMsg=async function(cid,o,fid){const r=await _send(cid,o,fid);mcHaptic('send');return r};
 const _react=window.react;
 window.react=async function(m,e){const r=await _react(m,e);mcHaptic('pick');return r};
 const _menu=window.msgMenu;

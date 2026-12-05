@@ -129,7 +129,13 @@ function notify(m){
 /* ---------- sending / offline queue ---------- */
 async function sendMsg(cid,o,fid){
  const id=fid||crypto.randomUUID(),c=conv(cid);
- if(!fid){const sig=cid+'|'+(o.kind||'text')+'|'+(o.body||'')+'|'+(o.media_url||'');const nw=Date.now();if(S._lastSend&&S._lastSend.sig===sig&&nw-S._lastSend.at<2000)return;S._lastSend={sig,at:nw}}
+ if(fid){
+  const arr=S.msgs[cid]||[];
+  if(arr.some(x=>x.id===fid))return;
+  if(S._sending&&S._sending.has(fid))return;
+  (S._sending=S._sending||new Set()).add(fid);
+  setTimeout(()=>{try{S._sending.delete(fid)}catch(e){}},60000);
+ }
  const row={id,conversation_id:cid,sender_id:S.me.id,kind:o.kind||'text',body:o.body||'',view_once:!!o.view_once,file_size:o.file_size||null,mime:o.mime||null,media_url:o.media_url||null,duration:o.duration||null,reply_to:o.reply_to||null,mentions:o.mentions||[],forwarded:!!o.forwarded,expires_at:c.disappearing_secs?new Date(Date.now()+c.disappearing_secs*1000).toISOString():null};
  upsertMsg({...row,created_at:new Date().toISOString(),_pending:true});refreshView();
  await pushRow(row);
