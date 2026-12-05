@@ -7,7 +7,7 @@ function track(el){if(!el||MEDIA.has(el))return;MEDIA.add(el);
  if(el.tagName==='VIDEO'){try{el.setAttribute('playsinline','')}catch(e){}try{if(!el.getAttribute('preload'))el.setAttribute('preload','metadata')}catch(e){}}}
 function pauseOthers(el){MEDIA.forEach(m=>{if(m!==el){try{if(!m.paused)m.pause()}catch(e){}}})}
 function pauseAll(){MEDIA.forEach(m=>{try{if(!m.paused)m.pause()}catch(e){}})}
-function killDetached(){MEDIA.forEach(m=>{if(!document.body.contains(m)){try{m.pause()}catch(e){}try{m.removeAttribute('src');m.load()}catch(e){}MEDIA.delete(m)}})}
+function killDetached(){MEDIA.forEach(m=>{if(m.tagName==='AUDIO'){const vid=m.dataset.mcVid;if(vid&&document.querySelector('[data-vid="'+vid+'"]'))return;try{if(!m.paused)m.pause()}catch(e){}try{m.removeAttribute('src');m.load()}catch(e){}MEDIA.delete(m);return}if(!document.body.contains(m)){try{m.pause()}catch(e){}try{m.removeAttribute('src');m.load()}catch(e){}MEDIA.delete(m)}})}
 
 /* catch players that are never attached to the page (voice notes use new Audio()) */
 try{

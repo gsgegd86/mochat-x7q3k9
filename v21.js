@@ -183,7 +183,7 @@ function closeViewer(){if(vOv){vOv.remove();vOv=null}document.removeEventListene
 /* ================= 7. voice bubble + autoplay chain ================= */
 const voPlayed={};
 window.voiceEl=function(m){
- const a=new Audio();a.preload=S.settings.datasaver?'none':'metadata';a.src=m.media_url;let sp=1;
+ const a=new Audio();a.preload=S.settings.datasaver?'none':'metadata';a.src=m.media_url;a.dataset.mcVid=m.id||'';let sp=1;
  const bars=[];for(let i=0;i<26;i++){bars.push(h('i',{style:{height:(6+Math.round(Math.abs(Math.sin((i+1)*(m.id?m.id.charCodeAt(i%8):1)))*15))+'px'}}))}
  const pl=h('div',{class:'pl',role:'button','aria-label':'تشغيل'},'▶');
  const wave=h('div',{class:'wv'},h('b',null,bars),h('i',{class:'pg'}));
@@ -207,7 +207,7 @@ window.voiceEl=function(m){
  wave.addEventListener('pointerup',ev=>{dragging=false;ev.stopPropagation()});
  wave.addEventListener('pointercancel',()=>{dragging=false});
  spb.onclick=ev=>{ev.stopPropagation();sp=sp===1?1.5:sp===1.5?2:1;a.playbackRate=sp;spb.textContent=sp+'x'};
- root.append(pl,wave,lbl,spb);
+ a.style.display='none';root.append(pl,wave,lbl,spb,a);
  return root;
 };
 function autoNext(m){
