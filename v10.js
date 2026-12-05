@@ -99,7 +99,7 @@ function showAnnounce(){
  const sc=Q('.scroll');if(!sc||Q('.annbar',sc))return;
  if(localStorage.getItem('mc_ann')===String(a.at||a.text))return;
  const inner=h('div',{class:'grow'},h('b',null,'📢 إعلان من Mo Chat'),h('span',null,a.text));
- if(a.url)inner.append(h('a',{href:a.url,rel:'noopener',target:/^https?:/.test(a.url)?'_blank':null,style:{display:'inline-block',marginTop:'6px',fontSize:'12.5px',fontWeight:'700',color:'var(--acc)',textDecoration:'none',borderBottom:'1px solid currentColor',paddingBottom:'1px'}},a.label||'افتح'));
+ if(a.url)inner.append(h('a',{href:a.url,rel:'noopener',target:/^https?:/.test(a.url)?'_blank':null,style:{display:'block',marginTop:'6px',fontSize:'12.5px',fontWeight:'700',color:'var(--acc)',textDecoration:'none',borderBottom:'1px solid currentColor',paddingBottom:'1px'}},a.label||'افتح'));
  const bar=h('div',{class:'annbar glass'},inner,
   h('button',{'aria-label':'إغلاق',onclick:()=>{localStorage.setItem('mc_ann',String(a.at||a.text));bar.remove()}},'✕'));
  sc.prepend(bar);
