@@ -33,7 +33,8 @@ async function build(){
  if(newer)row.onclick=()=>{try{window.open(remote.apk||(SITE+'mochat.apk'),'_blank')}catch(e){}};
  sc.append(row);
  /* the old static APK row is superseded by this one */
- [...sc.querySelectorAll('.row')].forEach(r=>{if(r.id!=='updRow'&&/نزّل تطبيق Mo Chat|نزّل تطبيق MoChat/.test(r.innerText))r.remove()});
+ const dropLegacy=()=>{document.querySelectorAll('.row').forEach(r=>{if(r.id!=='updRow'&&/نزّل تطبيق Mo Chat|نزّل تطبيق MoChat|تنزيل التطبيق/.test(r.innerText))r.remove()})};
+ dropLegacy();[150,400,900].forEach(t=>setTimeout(dropLegacy,t));
 }
 
 function tryAdd(){
