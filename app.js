@@ -581,7 +581,16 @@ function viewSettingsSub(k){
  if(k==='notif')return mount(topbar('الإشعارات',{back:'/settings'}),h('div',{class:'scroll'},
   srow('🌙','عدم الإزعاج','',sw(st.dnd,v=>{st.dnd=v;saveSettings()})),
   srow('@','منشن المجموعات فقط','',sw(st.mentionsOnly,v=>{st.mentionsOnly=v;saveSettings()})),
-  srow('🔔','تفعيل إشعارات المتصفح',('Notification' in window?Notification.permission:'غير مدعوم'),h('span'),async()=>{if('Notification' in window){await Notification.requestPermission();route()}}),
+srow('🔔','تفعيل إشعارات المتصفح',(function(){if(!('Notification' in window))return 'المتصفح ده مش بيدعمه';const p=Notification.permission;return p==='granted'?'مفعّلة ✓':p==='denied'?'مرفوضة من المتصفح':'مش مفعّلة بعد'})(),h('span'),async()=>{
+ if(!('Notification' in window)){toast('المتصفح ده مش بيدعم إشعارات');return}
+ if(Notification.permission==='denied'){toast('المتصفح رافض الإشعارات — تقدر تسمح بيها من إعدادات الموقع');return}
+ let r='timeout';
+ try{r=await Promise.race([Notification.requestPermission(),new Promise(res=>setTimeout(()=>res('timeout'),12000))])}catch(e){r='error'}
+ if(r!=='granted'){toast(r==='denied'?'المتصفح رفض الإشعارات — تقدر تسمح بيها من إعدادات الموقع':'المتصفح مردّش على طلب الإذن — جرّب من إعدادات الموقع');return route()}
+ let ok=false;try{ok=await window.enablePush()}catch(e){}
+ toast(ok?'الإشعارات اتفعّلت ✓':'الإذن اتقبل بس الاشتراك ما تمّش — جرّب تاني');
+ route();
+}),
   h('div',{class:'note'},'الإشعارات بتوصل وأنت فاتح التطبيق أو في الخلفية. إشعارات والتطبيق مقفول محتاجة خدمة سيرفر وهتتضاف لاحقًا.')));
  go('/settings');
 }
