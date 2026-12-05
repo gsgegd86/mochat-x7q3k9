@@ -31,8 +31,8 @@ if(_vss)window.viewSettingsSub=function(k){
    fn=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'تم تفعيل الإشعارات':'الإشعارات مرفوضة من إعدادات المتصفح')}catch(e){}route()};
   }else{
    state='مش متاحة هنا';
-   sub='المتصفح ده مش بيدعم الإشعارات — نزّل تطبيق Mo Chat';
-   fn=()=>{if(window.shareSheet)shareSheet();else window.open(APK,'_blank')};
+   sub='المتصفح ده مش بيدعم الإشعارات — افتحه من كروم';
+   fn=()=>{if(window.mcInstallSheet)mcInstallSheet();else toast('افتح الموقع من كروم عشان الإشعارات تشتغل')};
   }
   const row=srow('🔔',label,sub,h('span',null,state),fn);
   row.id='v9notif';

@@ -1,9 +1,9 @@
-/* Mo Chat v32 — update notice. Reads the site's version.json, compares it with the
-   version bundled in this build, and offers the download. Nothing automatic. */
+/* Mo Chat v32 — update row. Reads the site's version.json and, when the site is
+   newer than this build, offers to refresh the app in place. No APK any more:
+   the web app updates itself through the service worker. */
 (function(){
 const SITE='https://gsgegd86.github.io/mochat-x7q3k9/';
 const h=(t,p,...c)=>{const e=document.createElement(t);if(p)for(const k in p){if(k==='class')e.className=p[k];else if(k==='style')e.style.cssText=p[k];else if(k.slice(0,2)==='on')e[k]=p[k];else e.setAttribute(k,p[k])}c.flat().forEach(x=>{if(x!=null&&x!=='')e.append(x.nodeType?x:document.createTextNode(x))});return e};
-const mb=n=>(n/1048576).toFixed(1)+' ميجا';
 
 async function jget(u){
  const r=await fetch(u,{cache:'no-store'});
@@ -19,6 +19,14 @@ async function localVersion(){
  return localV;
 }
 
+/* pull the new service worker and reload with a fresh copy of the shell */
+async function applyUpdate(btn){
+ try{if(btn){btn.textContent='بنجهّز التحديث…';btn.disabled=true}}catch(e){}
+ try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}
+ try{await new Promise(x=>setTimeout(x,700))}catch(e){}
+ try{location.replace(location.pathname+'?u='+Date.now()+location.hash)}catch(e){location.reload()}
+}
+
 async function build(){
  const sc=document.querySelector('#app .scroll')||document.querySelector('.scroll');
  if(!sc||document.getElementById('updRow'))return;
@@ -27,13 +35,12 @@ async function build(){
  const local=await localVersion();
  if(!remote||!remote.version||!local)return;
  const newer=Number(remote.version)>local;
- const right=newer?h('button',{class:'chip on'},'تحميل'):h('span',{style:'font-weight:800;color:var(--acc)'},'✓');
- const sub=newer?('الإصدار الجديد v'+remote.version+' · '+mb(remote.size||0)):('أنت على آخر إصدار (v'+local+')');
- const row=h('div',{class:'row glass',id:'updRow'},h('div',{style:'font-size:22px'},newer?'⬇️':'✅'),h('div',{class:'grow'},h('div',{class:'t'},'تحديث التطبيق'),h('div',{class:'s'},sub)),right);
- if(newer)row.onclick=()=>{try{window.open(remote.apk||(SITE+'mochat.apk'),'_blank')}catch(e){}};
+ const right=newer?h('button',{class:'chip on'},'تحديث'):h('span',{style:'font-weight:800;color:var(--acc)'},'✓');
+ const sub=newer?('الإصدار '+remote.version+' جاهز · دوس للتحديث'):('أنت على آخر إصدار (v'+local+')');
+ const row=h('div',{class:'row glass',id:'updRow'},h('div',{style:'font-size:22px'},newer?'🔄':'✅'),h('div',{class:'grow'},h('div',{class:'t'},'تحديث التطبيق'),h('div',{class:'s'},sub)),right);
+ if(newer)row.onclick=()=>applyUpdate(right);
  sc.append(row);
- /* the old static APK row is superseded by this one */
- const dropLegacy=()=>{document.querySelectorAll('.row').forEach(r=>{if(r.id!=='updRow'&&/نزّل تطبيق Mo Chat|نزّل تطبيق MoChat|تنزيل التطبيق/.test(r.innerText))r.remove()})};
+ const dropLegacy=()=>{document.querySelectorAll('.row').forEach(r=>{if(r.id!=='updRow'&&/نزّل تطبيق Mo Chat|نزّل تطبيق MoChat|تنزيل التطبيق|APK/.test(r.innerText))r.remove()})};
  dropLegacy();[150,400,900].forEach(t=>setTimeout(dropLegacy,t));
 }
 
@@ -45,5 +52,5 @@ function tryAdd(){
 const _vs=window.viewSettings;
 if(_vs)window.viewSettings=function(){const r=_vs.apply(this,arguments);setTimeout(tryAdd,80);return r};
 if(location.hash==='#/settings')setTimeout(tryAdd,300);
-window.MC_UPDATE={build,localVersion};
+window.MC_UPDATE={build,localVersion,applyUpdate};
 })();

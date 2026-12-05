@@ -150,17 +150,36 @@ if(_viewAdmin)window.viewAdmin=async function(){
  }catch(e){}
 };
 
-/* ---------- download the app (web only) ---------- */
-const APK='https://gsgegd86.github.io/mochat-x7q3k9/mochat.apk';
-function verLine(){try{const v=window.MC_VER;if(v&&v.version){const mb=(Number(v.size||0)/1048576).toFixed(1);return 'الإصدار '+v.version+' · '+mb+' ميجا · أندرويد'}}catch(e){}return 'أسرع وأقوى من الموقع · إشعارات · بدون متصفح'}
-(async function(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=await r.json();if(v&&v.version){window.MC_VER=v;const el=document.getElementById('apkVerTxt');if(el)el.textContent=verLine()}}catch(e){}})();
-function apkRow(){return h('a',{class:'row glass',href:APK,download:'MoChat.apk',rel:'noopener',style:{textDecoration:'none'}},
- h('div',{style:{fontSize:'22px'}},'⬇️'),h('div',{class:'grow'},h('div',{class:'t'},'نزّل تطبيق Mo Chat'),h('div',{class:'s',id:'apkVerTxt'},verLine())),h('span',null,'APK'))}
+/* ---------- install on the home screen (PWA, no APK) ---------- */
+let _bip=null;
+window.addEventListener('beforeinstallprompt',e=>{try{e.preventDefault()}catch(_){ }_bip=e;try{const r=document.getElementById('v10inst');if(r){const sp=r.querySelector('span');if(sp)sp.textContent='تثبيت'}}catch(_){}});
+window.addEventListener('appinstalled',()=>{_bip=null;try{toast('تم تثبيت Mo Chat على الشاشة الرئيسية ✓')}catch(_){}});
+function isStandalone(){try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}}
+function installSheet(){
+ const steps=['١. افتح الموقع من كروم (مش من متصفح تاني).',
+  '٢. دوس على ⁝ اللي فوق على اليمين.',
+  '٣. اختار "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق".',
+  '٤. افتحه من الأيقونة — هيفتح زي أي تطبيق، وبيشتغل من غير نت.'];
+ const s=sheet([h('h3',null,'📲 ثبّت Mo Chat على الشاشة الرئيسية'),
+  h('div',{class:'note'},isStandalone()?'متثبّت بالفعل على الجهاز ده ✓':'التطبيق بيشتغل من المتصفح، وبيشتغل أوفلاين كمان — التثبيت بس بيخليه يفتح في نافذة لوحده.'),
+  ...steps.map(t=>h('div',{class:'note'},t)),
+  h('button',{class:'btn',onclick:async()=>{
+    if(_bip){try{_bip.prompt();await _bip.userChoice}catch(e){}_bip=null;s.close();return}
+    toast('افتح قائمة كروم ⁝ واختار "إضافة إلى الشاشة الرئيسية"')}},'ثبّت التطبيق')]);
+ return s;
+}
+window.mcInstallSheet=installSheet;
+function installRow(){const st=isStandalone();
+ return h('div',{class:'row glass',onclick:()=>installSheet()},
+  h('div',{style:{fontSize:'22px'}},'📲'),
+  h('div',{class:'grow'},h('div',{class:'t'},'ثبّت Mo Chat على الشاشة الرئيسية'),
+   h('div',{class:'s'},st?'متثبّت بالفعل ✓':'يفتح زي تطبيق · بيشتغل أوفلاين')),
+  h('span',null,st?'✓':'تثبيت'))}
 const _viewSettings=window.viewSettings;
 if(_viewSettings)window.viewSettings=function(){
  _viewSettings.apply(this,arguments);
- try{if(isNative())return;const sc=Q('.scroll');if(!sc||Q('#v10apk',sc))return;
-  const row=apkRow();row.id='v10apk';
+ try{if(isNative())return;const sc=Q('.scroll');if(!sc||Q('#v10inst',sc))return;
+  const row=installRow();row.id='v10inst';
   const first=Q('.card',sc)||sc.firstChild;
   if(first&&first.parentNode===sc)first.after(row);else sc.prepend(row)}catch(e){}
 };
