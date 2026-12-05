@@ -9,6 +9,15 @@ function pauseOthers(el){MEDIA.forEach(m=>{if(m!==el){try{if(!m.paused)m.pause()
 function pauseAll(){MEDIA.forEach(m=>{try{if(!m.paused)m.pause()}catch(e){}})}
 function killDetached(){MEDIA.forEach(m=>{if(!document.body.contains(m)){try{m.pause()}catch(e){}try{m.removeAttribute('src');m.load()}catch(e){}MEDIA.delete(m)}})}
 
+/* catch players that are never attached to the page (voice notes use new Audio()) */
+try{
+ const _play=HTMLMediaElement.prototype.play;
+ HTMLMediaElement.prototype.play=function(){
+  try{track(this);pauseOthers(this);if(this.tagName==='VIDEO'&&this.dataset.mcUnmuted!=='1')this.muted=true}catch(e){}
+  return _play.apply(this,arguments);
+ };
+}catch(e){}
+
 /* one player at a time, videos muted unless he unmuted one himself */
 document.addEventListener('play',e=>{
  const el=e.target;if(!el||!(el instanceof HTMLMediaElement))return;
