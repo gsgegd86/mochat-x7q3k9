@@ -561,7 +561,7 @@ function viewSettings(){
   srow('📶','توفير البيانات','ضغط الصور والصوت',sw(st.datasaver,v=>{st.datasaver=v;saveSettings()})),
   srow('🔔','الإشعارات','عدم الإزعاج، المنشن فقط',h('span'),()=>go('/settings/notif')),
   srow('🔊','الأصوات','نغمة الإرسال والاستقبال والإشعار',h('span'),()=>{window.MC_SND?MC_SND.sheet():toast('الأصوات مش متاحة')}),
-  srow('🛟','تواصل مع الدعم','رد رسمي من فريق Mo Chat',h('span'),()=>supportChat()),
+  srow('🛟','تواصل مع الدعم','أسئلة وأجوبة، وكلّم الدعم',h('span'),()=>go('/settings/support')),
   srow('🤖','مساعد Mo AI','المساعد الرسمي — افتحه من هنا',h('span'),()=>{window.aiOpen?aiOpen():toast('المساعد مش متاح دلوقتي')}),
   srow('👁️','إظهار Mo AI في المحادثات الجديدة','مخفي افتراضيًا',sw(!!st.aiBot,v=>{st.aiBot=v;saveSettings()})),
   srow('📲','شارك التطبيق وثبّته','رابط، تثبيت على الشاشة',h('span'),()=>shareSheet()),
