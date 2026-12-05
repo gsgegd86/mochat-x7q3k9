@@ -332,9 +332,9 @@ if(_viewStories)window.viewStories=function(uid){
 /* ---------- admin: suspected duplicate accounts ---------- */
 async function renderSus(){
  const adm=Q('#adm');if(!adm)return;
- adm.replaceChildren(h('div',{class:'note'},'جاري التحميل...'));
+ if(adm)adm.replaceChildren(h('div',{class:'note'},'جاري التحميل...'));
  const{data,error}=await sb.rpc('admin_dup_signups');
- if(error){adm.replaceChildren(h('div',{class:'note'},error.message));return}
+ if(error){if(adm)adm.replaceChildren(h('div',{class:'note'},error.message));return}
  const box=[];
  const row=u=>h('div',{class:'row glass'},av({name:u.name||u.username},'sm'),
   h('div',{class:'grow'},h('div',{class:'t'},(u.name||u.username)+(u.banned?' ⛔':'')),h('div',{class:'s'},'@'+u.username+' · '+tm(u.created_at))),
@@ -352,7 +352,7 @@ async function renderSus(){
  box.push(h('div',{class:'card glass'},h('b',null,'آخر محاولات التسجيل')));
  (data.recent||[]).forEach(r=>box.push(h('div',{class:'row'},h('div',{class:'grow'},h('div',{class:'t'},r.username||'-'),
    h('div',{class:'s',dir:'ltr'},(r.result||'')+' · '+(r.ip||'-')+' · '+String(r.device||'-').slice(0,10))),h('span',{class:'s'},tm(r.at)))));
- adm.replaceChildren(...box);
+ if(adm)adm.replaceChildren(...box);
 }
 const _admin=window.viewAdmin;
 if(_admin)window.viewAdmin=async function(){
