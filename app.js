@@ -557,7 +557,7 @@ function viewSettings(){
   window.MC_THEME_ROW?window.MC_THEME_ROW():null,
   srow('🌙','مظهر التطبيق','فاتح · داكن · تلقائي',h('span',null,themeMode()==='auto'?'تلقائي':(themeMode()==='dark'?'داكن':'فاتح')),()=>themeSheet()),
   srow('🖼️','خلفية الشات','',h('span'),()=>{const s=sheet([h('h3',null,'اختار خلفية'),...WALLS.map((w,i)=>h('div',{class:'row glass',onclick:()=>{st.wall=i;saveSettings();s.close()}},h('div',{style:{width:'60px',height:'40px',borderRadius:'10px',background:w||'var(--glass2)'}}),h('div',null,i===0?'بدون':'خلفية '+i)))])}),
-  srow('🔐','الأمان والخصوصية','قفل البصمة، آخر ظهور',h('span'),()=>go('/settings/security')),
+  srow('🔐','الأمان والخصوصية','قفل التطبيق، آخر ظهور',h('span'),()=>go('/settings/security')),
   srow('📶','توفير البيانات','ضغط الصور والصوت',sw(st.datasaver,v=>{st.datasaver=v;saveSettings()})),
   srow('🔔','الإشعارات','عدم الإزعاج، المنشن فقط',h('span'),()=>go('/settings/notif')),
   srow('🔊','الأصوات','نغمة الإرسال والاستقبال والإشعار',h('span'),()=>{window.MC_SND?MC_SND.sheet():toast('الأصوات مش متاحة')}),
@@ -574,6 +574,7 @@ function viewSettingsSub(k){
  const st=S.settings;
  if(k==='security')return mount(topbar('الأمان والخصوصية',{back:'/settings'}),h('div',{class:'scroll'},
   srow('👆','قفل التطبيق بالبصمة','يطلب البصمة أو قفل الجهاز عند الفتح',sw(!!st.lock,async v=>{if(v){const ok=await enrollLock();if(!ok){toast('الجهاز مش بيدعم القفل ده');st.lock=false;route();return}}else localStorage.removeItem('mc_cred');st.lock=v;saveSettings()})),
+ (()=>{const drop=()=>{document.querySelectorAll('.scroll .row').forEach(r=>{if(/قفل التطبيق بالبصمة/.test(r.innerText))r.remove()})};try{if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{if(!ok)drop()}).catch(()=>{})}else setTimeout(drop,50)}catch(e){}return null})(),
   srow('🙈','إخفاء آخر ظهور','',sw(S.me.hide_last_seen,async v=>{S.me.hide_last_seen=v;await sb.from('profiles').update({hide_last_seen:v}).eq('id',S.me.id)})),
   srow('🔕','إخفاء محتوى الإشعارات','',sw(st.hideNotif,v=>{st.hideNotif=v;saveSettings()})),
   h('div',{class:'note'},'حظر لقطات الشاشة غير متاح في المتصفح. هيتوفر في تطبيق الموبايل.')));
