@@ -73,14 +73,17 @@ setInterval(()=>{try{decorate();applyAnim()}catch(e){}},1500);
 function softErr(where,err){
  let msg='';try{msg=String((err&&err.message)||err||'').slice(0,200)}catch(e){}
  try{console.warn('[mc]',where,msg)}catch(e){}
+ /* browser notices are not app failures: keep them in the buffer, never raise the bar */
+ const quiet=/ResizeObserver loop|undelivered notifications/i.test(msg);
  try{const k='mc_errs';const a=JSON.parse(localStorage.getItem(k)||'[]');a.push({t:Date.now(),w:String(where||'').slice(0,80),m:msg,u:String(location.href).slice(0,140)});while(a.length>20)a.shift();localStorage.setItem(k,JSON.stringify(a))}catch(e){}
  try{if(window.sb&&sb.from){const q=sb.from('client_errors').insert({where_:String(where||'').slice(0,80),message:msg,url:String(location.href).slice(0,200)});if(q&&q.then)q.then(()=>{},()=>{})}}catch(e){}
+ if(quiet)return;
  const now=Date.now();if(now-lastToast<6000)return;lastToast=now;
  try{toast('حصلت مشكلة مؤقتة — التطبيق شغال · '+(where||'?')+': '+msg)}catch(e){}
 }
 window.addEventListener('error',e=>{
  if(e&&e.target&&e.target!==window&&e.target.tagName)return;
- const at=((e&&e.filename)||'').split('/').pop()+' :'+((e&&e.lineno)||0);
+ const at=(e&&e.filename)?(String(e.filename).split('/').pop()+' :'+((e&&e.lineno)||0)):((e&&e.lineno)?('inline :'+e.lineno):'window');
  softErr(at,e&&e.message);
 },true);
 window.addEventListener('unhandledrejection',e=>{
