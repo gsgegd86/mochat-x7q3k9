@@ -103,6 +103,18 @@ function showAnnounce(){
  sc.prepend(bar);
 }
 window.addEventListener('hashchange',()=>setTimeout(showAnnounce,700));
+setInterval(async()=>{
+ try{
+  const{data}=await sb.from('app_settings').select('value').eq('key','announce').maybeSingle();
+  const a=(data&&data.value)||null;
+  const same=JSON.stringify(a||null)===JSON.stringify(window.MC_ANN||null);
+  if(same)return;
+  window.MC_ANN=a;
+  try{localStorage.removeItem('mc_ann')}catch(e){}
+  document.querySelectorAll('.annbar').forEach(x=>x.remove());
+  showAnnounce();
+ }catch(e){}
+},45000);
 
 /* ---------- admin: themes, announcement, auto-reply text ---------- */
 async function setSetting(k,v){const{error}=await sb.rpc('admin_set_setting',{k,v});if(error)return toast(error.message);toast('اتحفظ ✓');if(k==='theme')applyThemeId(v.id);if(k==='announce')window.MC_ANN=v}
@@ -118,7 +130,7 @@ const _viewAdmin=window.viewAdmin;
 if(_viewAdmin)window.viewAdmin=async function(){
  await _viewAdmin.apply(this,arguments);
  try{
-  if(!S.me.is_admin||S.cur.tab&&S.cur.tab!=='dash')return;
+  if(!S.me.is_admin)return;
   const box=Q('#adm');if(!box)return;
   const card=h('div',{class:'card glass'},h('b',null,'أدوات الأدمن'),h('div',{class:'note'},'ثيم لكل التطبيق · إعلان للكل'),
    h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'8px'}},
@@ -130,8 +142,10 @@ if(_viewAdmin)window.viewAdmin=async function(){
 
 /* ---------- download the app (web only) ---------- */
 const APK='https://gsgegd86.github.io/mochat-x7q3k9/mochat.apk';
+function verLine(){try{const v=window.MC_VER;if(v&&v.version){const mb=(Number(v.size||0)/1048576).toFixed(1);return 'الإصدار '+v.version+' · '+mb+' ميجا · أندرويد'}}catch(e){}return 'أسرع وأقوى من الموقع · إشعارات · بدون متصفح'}
+(async function(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=await r.json();if(v&&v.version){window.MC_VER=v;const el=document.getElementById('apkVerTxt');if(el)el.textContent=verLine()}}catch(e){}})();
 function apkRow(){return h('a',{class:'row glass',href:APK,download:'MoChat.apk',rel:'noopener',style:{textDecoration:'none'}},
- h('div',{style:{fontSize:'22px'}},'⬇️'),h('div',{class:'grow'},h('div',{class:'t'},'نزّل تطبيق Mo Chat'),h('div',{class:'s'},'أسرع وأقوى من الموقع · إشعارات · بدون متصفح')),h('span',null,'APK'))}
+ h('div',{style:{fontSize:'22px'}},'⬇️'),h('div',{class:'grow'},h('div',{class:'t'},'نزّل تطبيق Mo Chat'),h('div',{class:'s',id:'apkVerTxt'},verLine())),h('span',null,'APK'))}
 const _viewSettings=window.viewSettings;
 if(_viewSettings)window.viewSettings=function(){
  _viewSettings.apply(this,arguments);
