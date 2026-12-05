@@ -43,7 +43,7 @@ function lightbox(url,o={}){
   h('button',{class:'mcb x',onclick:()=>ov.remove()},'✕'));
  let media;
  if(isPdf)media=h('iframe',{class:'mcov-pdf',src:url+'#view=FitH',title:o.name||'PDF'});
- else if(o.video)media=h('video',{class:'mcov-img',src:url,controls:true,autoplay:true,playsinline:true});
+ else if(o.video)media=h('video',{class:'mcov-img',src:url,controls:true,autoplay:true,playsinline:true,muted:true});
  else media=h('img',{class:'mcov-img',src:url,alt:''});
  ov.append(bar,media);
  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});

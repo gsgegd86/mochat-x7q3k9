@@ -22,7 +22,15 @@ window.afterLoad=async function(){
 };
 /* ----- members refresh for receipts ----- */
 async function refreshMembers(cid){const{data}=await sb.from('members').select('*').eq('conversation_id',cid);if(data){S.members[cid]=data;const mine=data.find(x=>x.user_id===S.me.id);if(mine)Object.assign(S.myMem[cid],{muted:mine.muted,pinned:mine.pinned,archived:mine.archived})}}
-setInterval(async()=>{if(S.me&&S.cur.cid&&document.visibilityState==='visible'){await refreshMembers(S.cur.cid);renderMsgs()}},4000);
+const memSig=cid=>{try{return JSON.stringify((S.members[cid]||[]).map(x=>[x.user_id,x.last_read_message_id||x.last_read_at||'',x.muted,x.pinned]))+'|'+(S.myMem[cid]?JSON.stringify(S.myMem[cid]):'')}catch(e){return ''}};
+setInterval(async()=>{
+ if(!(S.me&&S.cur.cid&&document.visibilityState==='visible'))return;
+ const cid=S.cur.cid,before=memSig(cid);
+ try{await refreshMembers(cid)}catch(e){return}
+ if(memSig(cid)===before)return;                       /* nothing changed: keep the DOM (and any playing media) */
+ if(window.MC_V23&&MC_V23.state&&MC_V23.state().playing>0)return;
+ try{renderMsgs()}catch(e){}
+},4000);
 
 /* ----- voice recording lives in app.js (single implementation) ----- */
 async function upPath(bucket,blob,ext,type){const path=`${S.me.id}/${Date.now()}-${crypto.randomUUID().slice(0,8)}.${ext}`;const{error}=await sb.storage.from(bucket).upload(path,blob,{contentType:type});if(error){toast('فشل الرفع: '+error.message);return null}return path}
@@ -49,7 +57,7 @@ window.extraBody=function(m,cid){
  if(m.kind==='file'){const isPdf=/pdf/.test(m.mime||''),isImg=/^image/.test(m.mime||'');
   return h('div',{class:'file'},isImg&&h('img',{class:'pic',src:m.media_url,loading:'lazy'}),h('div',{style:{display:'flex',gap:'10px',alignItems:'center'}},h('div',{style:{fontSize:'30px'}},fileIcon(m.mime||'')),h('div',{style:{flex:1,minWidth:0}},h('div',{style:{fontWeight:600,wordBreak:'break-all'}},m.body),h('div',{style:{fontSize:'12px',opacity:.8}},fmtSize(m.file_size||0)+' · الحد الأقصى '+fmtSize(FILE_MAX)))),
    h('a',{class:'chip',style:{display:'inline-block',marginTop:'6px',color:'#222',textDecoration:'none'},href:m.media_url,target:'_blank',rel:'noopener',download:m.body,onclick:ev=>ev.stopPropagation()},isPdf?'معاينة / فتح':'فتح / تحميل'))}
- if(m.kind==='video'){const v=h('video',{src:m.media_url,playsinline:true,preload:S.settings.datasaver?'none':'metadata',class:'vnote',loop:true});v.onclick=ev=>{ev.stopPropagation();if(v.paused){document.querySelectorAll('video').forEach(x=>x.pause());v.play()}else v.pause()};return h('div',{class:'vwrap'},v,h('div',{class:'vdur'},fmtDur(m.duration||0)))}
+ if(m.kind==='video'){const v=h('video',{src:m.media_url,playsinline:true,muted:true,preload:S.settings.datasaver?'none':'metadata',class:'vnote',loop:true});v.muted=true;v.onclick=ev=>{ev.stopPropagation();if(v.paused){document.querySelectorAll('video').forEach(x=>{if(x!==v)try{x.pause()}catch(e){}});const p=v.play();if(p&&p.catch)p.catch(()=>{})}else v.pause()};return h('div',{class:'vwrap'},v,h('div',{class:'vdur'},fmtDur(m.duration||0)))}
  return h('span')};
 window.filesCard=function(cid){const fs=(S.msgs[cid]||[]).filter(m=>m.kind==='file'&&!m.deleted_for_all);const vs=(S.msgs[cid]||[]).filter(m=>m.kind==='voice'&&!m.view_once&&!m.deleted_for_all);
  return h('div',{class:'card glass'},h('b',null,'الملفات والصوتيات'),fs.length||vs.length?[...fs.map(m=>h('div',{class:'row'},h('span',null,fileIcon(m.mime||'')),h('div',{class:'grow'},h('div',{class:'t'},m.body),h('div',{class:'s'},fmtSize(m.file_size||0))),h('a',{href:m.media_url,target:'_blank',rel:'noopener'},'فتح'))),...vs.map(m=>h('div',{class:'row'},h('span',null,'🎤'),h('div',{class:'grow'},'رسالة صوتية '+fmtDur(m.duration||0)),h('span',{class:'s'},tm(m.created_at))))]:h('div',{class:'note'},'مفيش ملفات'))};

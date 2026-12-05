@@ -158,7 +158,7 @@ function openViewer(list,i){
  const box=h('div',{class:'mc-viewer'});
  const close=()=>closeViewer();
  const media=m.kind==='video'
-  ?h('video',{src:m.media_url,controls:true,autoplay:true,playsinline:true})
+  ?h('video',{src:m.media_url,controls:true,autoplay:true,playsinline:true,muted:true})
   :h('img',{src:m.media_url});
  box.append(media,h('button',{class:'x',onclick:close},'✕'));
  if(list.length>1){

@@ -1,6 +1,6 @@
 {
- "version": 35,
+ "version": 36,
  "apk": "https://gsgegd86.github.io/mochat-x7q3k9/mochat.apk",
- "size": 5423391,
- "notes": "v35: live-location safety (one share at a time, hard window, stop really stops, honest card)"
+ "size": 5426686,
+ "notes": "تحسين الفيديو: الصوت مقفول افتراضيًا مع زرار للصوت، فيديو واحد بس بيشتغل، والصوت بيقف لما تسيب الشات أو تقفل التطبيق. ومعاه حماية من الكراشات."
 }

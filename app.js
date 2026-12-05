@@ -329,7 +329,7 @@ function renderMsgs(first){
  for(const m of vis(cid).filter(findFilter)){
   const d=dayLbl(m.created_at);if(d!==lastDay){lastDay=d;els.push(h('div',{class:'day glass'},d))}
   if(m.kind==='system'){els.push(h('div',{class:'sysm'},m.body));continue}
-  els.push(msgEl(m,cid));
+  try{els.push(msgEl(m,cid))}catch(err){try{console.warn('msg render',err)}catch(e){}els.push(h('div',{class:'msg ot'},'⚠️ رسالة مش قادرة تتعرض'))}
  }
  box.replaceChildren(...els);try{albumize(box,cid)}catch(e){}
  if(nearBottom){box.scrollTop=box.scrollHeight;box.querySelectorAll('img,video').forEach(i=>{if(!i.complete)i.addEventListener('load',()=>{box.scrollTop=box.scrollHeight},{once:true})});setTimeout(()=>{box.scrollTop=box.scrollHeight},350)}

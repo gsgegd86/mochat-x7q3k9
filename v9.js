@@ -1,7 +1,7 @@
 /* Mo Chat v9 — honest notification row + in-app update check + app version */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='35';
+const APP_VER='36';
 window.MC_APP_VER=APP_VER;
 const APK='https://gsgegd86.github.io/mochat-x7q3k9/mochat.apk';
 const VURL=()=>window.MC_VURL||'https://gsgegd86.github.io/mochat-x7q3k9/version.json';
