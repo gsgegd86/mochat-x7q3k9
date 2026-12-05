@@ -1,7 +1,7 @@
 /* ===== v23: media control (video/audio) + crash guards ===== */
 (function(){
 const MEDIA=new Set();
-let io=null,lastToast=0;
+let io=null,lastToast=0,lastNetToast=0;
 
 function track(el){if(!el||MEDIA.has(el))return;MEDIA.add(el);
  if(el.tagName==='VIDEO'){try{el.setAttribute('playsinline','')}catch(e){}try{if(!el.getAttribute('preload'))el.setAttribute('preload','metadata')}catch(e){}}}
@@ -78,8 +78,14 @@ function softErr(where,err){
  try{const k='mc_errs';const a=JSON.parse(localStorage.getItem(k)||'[]');a.push({t:Date.now(),w:String(where||'').slice(0,80),m:msg,u:String(location.href).slice(0,140)});while(a.length>20)a.shift();localStorage.setItem(k,JSON.stringify(a))}catch(e){}
  try{if(window.sb&&sb.from){const q=sb.from('client_errors').insert({where_:String(where||'').slice(0,80),message:msg,url:String(location.href).slice(0,200)});if(q&&q.then)q.then(()=>{},()=>{})}}catch(e){}
  if(quiet)return;
+ const net=!navigator.onLine||/Failed to fetch|NetworkError|Load failed|network error|net::|ERR_|timed out|timeout|aborted|AbortError/i.test(msg);
+ if(net){
+  const n1=Date.now();if(n1-lastNetToast<20000)return;lastNetToast=n1;
+  try{toast(navigator.onLine?'النت قطع — بنحاول تاني':'إنت أوفلاين — الرسائل هتتبعت لما النت يرجع')}catch(e){}
+  return;
+ }
  const now=Date.now();if(now-lastToast<6000)return;lastToast=now;
- try{toast('حصلت مشكلة مؤقتة — التطبيق شغال · '+(where||'?')+': '+msg)}catch(e){}
+ try{toast('مشكلة: '+(where||'?')+': '+msg)}catch(e){}
 }
 window.addEventListener('error',e=>{
  if(e&&e.target&&e.target!==window&&e.target.tagName)return;
