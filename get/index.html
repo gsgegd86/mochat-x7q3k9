@@ -102,6 +102,7 @@ body{
 .sticky a:active{transform:scale(.97)}
 .sticky small{display:block;text-align:center;font-size:10.5px;color:#6b648f;margin-top:5px}
 </style>
+<noscript><style>.rv{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
 <div class="wrap">
@@ -212,6 +213,8 @@ body{
     },{rootMargin:'0px 0px -8% 0px',threshold:.08});
     rv.forEach(function(el){io.observe(el)});
   } else { rv.forEach(function(el){el.classList.add('in')}); }
+
+  setTimeout(function(){ rv.forEach(function(el){el.classList.add('in')}) },1500);
 
   // 2. slider dots
   var shots=document.getElementById('shots'), dots=document.getElementById('dots');
