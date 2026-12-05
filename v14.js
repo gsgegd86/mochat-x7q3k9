@@ -69,7 +69,7 @@ async function install(P,path,o){
   if(/unknown_sources/.test(msg)){
    step(o,'اسمح لـ Mo Chat بتثبيت التطبيقات من الإعدادات اللي فتحناها، وبعدين دوس "كمّل التسطيب".',100);
    o.act.replaceChildren(h('button',{class:'btn',onclick:()=>install(P,path,o)},'كمّل التسطيب'));
-  }else{step(o,'تعذر فتح المثبّت: '+msg,100)}
+  }else{step(o,'المثبّت مافتحش: '+msg,100)}
  }
 }
 

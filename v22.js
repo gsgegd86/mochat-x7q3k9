@@ -77,7 +77,7 @@ async function loadOlder(cid,btn){
    if(add.length){const ids=add.map(m=>m.id);try{const{data:r}=await sb.from('reactions').select('*').in('message_id',ids);(r||[]).forEach(x=>(S.reacts[x.message_id]??=[]).push(x))}catch(e){}}
    putMsgs(cid,S.msgs[cid]);
   }
- }catch(e){toast('تعذر التحميل: '+e.message);more[cid]='more'}
+ }catch(e){toast('التحميل ماشتغلش: '+e.message);more[cid]='more'}
  spin.remove();if(btn)btn.disabled=false;
  const prevH=box?box.scrollHeight:0;
  refreshView();
@@ -124,10 +124,10 @@ async function saveBackup(silent){
  if(!S.me)return false;
  try{
   const{error}=await sb.from('user_backup').upsert({user_id:S.me.id,data:collect(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error){if(!silent)toast('تعذر الحفظ: '+error.message);return false}
+  if(error){if(!silent)toast('ماحفظناش: '+error.message);return false}
   if(!silent)toast('اتحفظت نسخة على حسابك ✓');
   return true;
- }catch(e){if(!silent)toast('تعذر الحفظ');return false}
+ }catch(e){if(!silent)toast('ماحفظناش');return false}
 }
 async function loadBackup(){
  if(!S.me)return null;

@@ -147,7 +147,7 @@ async function pushRow(row){
  if(error){
   if(!navigator.onLine||/fetch|network|load failed/i.test(error.message)){if(!S.queue.some(q=>q.id===row.id)){S.queue.push(row);save('mc_queue',S.queue)}toast('مفيش نت، الرسالة هتتبعت لما النت يرجع')}
   else if(/duplicate/i.test(error.message)){const arr=S.msgs[row.conversation_id]||[];const i=arr.findIndex(x=>x.id===row.id);if(i>=0)arr[i]={...arr[i],_pending:false};refreshView()}
-  else{S.msgs[row.conversation_id]=(S.msgs[row.conversation_id]||[]).filter(x=>x.id!==row.id);toast('تعذر الإرسال: '+error.message);refreshView()}
+  else{S.msgs[row.conversation_id]=(S.msgs[row.conversation_id]||[]).filter(x=>x.id!==row.id);toast('الرسالة مابعتتش: '+error.message);refreshView()}
  }
 }
 async function flushQueue(){if(!navigator.onLine||!S.queue.length)return;const q=[...S.queue];for(const r of q){const{error}=await sb.from('messages').insert(r);if(!error||/duplicate/i.test(error.message)){S.queue=S.queue.filter(x=>x.id!==r.id);save('mc_queue',S.queue)}}await loadAll();refreshView()}
@@ -167,10 +167,10 @@ async function recStart(){
  try{const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000});const s0=ctx.createMediaStreamSource(Rec.stream);const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=14000;const cm=ctx.createDynamicsCompressor();cm.threshold.value=-26;cm.knee.value=24;cm.ratio.value=3;cm.attack.value=.005;cm.release.value=.2;const d=ctx.createMediaStreamDestination();s0.connect(hp);hp.connect(lp);lp.connect(cm);cm.connect(d);src=d.stream;Rec.ctx=ctx}catch(e){src=Rec.stream}
  const mime=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/webm','audio/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
  try{Rec.mr=new MediaRecorder(src,mime?{mimeType:mime,audioBitsPerSecond:S.settings.datasaver?24000:48000}:undefined)}
- catch(e){toast('تعذر بدء التسجيل');try{Rec.stream.getTracks().forEach(t=>t.stop())}catch(_){};return false}
+ catch(e){toast('التسجيل مابدأش');try{Rec.stream.getTracks().forEach(t=>t.stop())}catch(_){};return false}
  Rec.chunks=[];Rec.pausedMs=0;Rec.pauseT0=0;Rec.stopT0=0;Rec.busy=true;
  Rec.mr.ondataavailable=e=>{if(e.data&&e.data.size)Rec.chunks.push(e.data)};
- try{Rec.mr.start(250)}catch(e){toast('تعذر بدء التسجيل');try{Rec.stream.getTracks().forEach(t=>t.stop())}catch(_){};Rec.busy=false;return false}
+ try{Rec.mr.start(250)}catch(e){toast('التسجيل مابدأش');try{Rec.stream.getTracks().forEach(t=>t.stop())}catch(_){};Rec.busy=false;return false}
  Rec.t0=Date.now();return true}
 function recElapsed(){const pz=(Rec.mr&&Rec.mr.state==='paused'&&Rec.pauseT0)?(Date.now()-Rec.pauseT0):0;return (Date.now()-Rec.t0-(Rec.pausedMs||0)-pz)/1000}
 async function deliverVoice(mr,send,cid){
@@ -360,7 +360,7 @@ function voiceEl(m){
  const a=new Audio();a.preload=S.settings.datasaver?'none':'metadata';a.src=m.media_url;let sp=1;
  const pl=h('div',{class:'pl',role:'button','aria-label':'تشغيل'},'▶'),bar=h('i'),spb=h('button',{class:'sp'},'1x');
  const lbl=h('span',{style:{fontSize:'12px'}},fmtDur(m.duration||0));
- pl.onclick=ev=>{ev.stopPropagation();if(a.paused){document.querySelectorAll('audio').forEach(x=>x.pause());a.play().catch(()=>toast('تعذر التشغيل'))}else a.pause()};
+ pl.onclick=ev=>{ev.stopPropagation();if(a.paused){document.querySelectorAll('audio').forEach(x=>x.pause());a.play().catch(()=>toast('الصوت ماشتغلش'))}else a.pause()};
  a.onplay=()=>pl.textContent='⏸';a.onpause=()=>pl.textContent='▶';a.onended=()=>{pl.textContent='▶';bar.style.width='0'};
  a.ontimeupdate=()=>{const d=m.duration||a.duration||1;bar.style.width=Math.min(100,a.currentTime/d*100)+'%';lbl.textContent=fmtDur(a.currentTime)};
  spb.onclick=ev=>{ev.stopPropagation();sp=sp===1?1.5:sp===1.5?2:1;a.playbackRate=sp;spb.textContent=sp+'x'};

@@ -14,7 +14,7 @@
    isMuted(mm)&&opt('🔔','إلغاء الكتم',()=>{s.close();set(false,0)})])};
  /* ---- saved messages ---- */
  window.openSaved=async function(){
-  const{data,error}=await sb.rpc('saved_chat');if(error)return toast('تعذر فتح المحفوظات: '+error.message);
+  const{data,error}=await sb.rpc('saved_chat');if(error)return toast('المحفوظات مافتحتش: '+error.message);
   if(!S.convs[data]){await loadAll()}go('/c/'+data)};
  const _nc=window.newChatSheet;
  window.newChatSheet=function(){_nc();const sh=$$('.sheet').pop();const box=sh&&sh.firstChild;if(!box||!box.append)return;
@@ -52,7 +52,7 @@
   const BOTTITLE='__ai__';
   window.aiOpen=async function(){
    try{const{data,error}=await sb.rpc('ai_chat');if(error)throw new Error(error.message);
-    if(!S.convs[data])await loadAll();go('/c/'+data)}catch(e){toast('تعذر فتح Mo AI: '+e.message)}
+    if(!S.convs[data])await loadAll();go('/c/'+data)}catch(e){toast('Mo AI مافتحش: '+e.message)}
   };
   const _nc2=window.newChatSheet;
   window.newChatSheet=function(){_nc2();if(!(S.settings&&S.settings.aiBot))return;const sh=[...document.querySelectorAll('.sheet')].pop();const box=sh&&sh.firstChild;if(!box||!box.append)return;
@@ -106,12 +106,12 @@
     try{
      const{data,error}=await sb.functions.invoke('transcribe',{body:{message_id:m.id}});
      if(error)throw new Error(error.message||'خطأ في الاتصال');
-     if(!data||data.error)throw new Error((data&&data.error)||'تعذر التحويل');
+     if(!data||data.error)throw new Error((data&&data.error)||'التحويل ماحصلش');
      const t=(data.text||'').trim();
      out.textContent=t||'(مفيش كلام مفهوم)';out.style.display='block';
      if(t)localStorage.setItem('mc_tr_'+m.id,t);
      btn.textContent='✓';btn.classList.add('done');
-    }catch(e){btn.disabled=false;btn.textContent='نص';toast('تعذر تحويل الصوت: '+e.message)}
+    }catch(e){btn.disabled=false;btn.textContent='نص';toast('تحويل الصوت ماشتغلش: '+e.message)}
    };
    const row=h('div',{class:'trrow'},btn,out);
    return h('div',{class:'vwrap'},v,row);

@@ -116,7 +116,7 @@ async function setShared(cid,w){
   const body='🖼️ '+(S.me.name||'حد')+' غيّر خلفية الشات';
   await sb.from('messages').insert({id:crypto.randomUUID(),conversation_id:cid,sender_id:S.me.id,kind:'system',body,mentions:[],forwarded:false,view_once:false});
   await loadAll();refreshView();
- }catch(e){toast('تعذر المشاركة: '+e.message)}
+ }catch(e){toast('المشاركة ماشتغلتش: '+e.message)}
 }
 function wallSheet(cid){
  const cur=walls()[cid]||shared()[cid]||{i:0,blur:0};

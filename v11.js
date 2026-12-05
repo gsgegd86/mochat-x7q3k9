@@ -75,14 +75,14 @@ window.reportSheet=function(uid,mid){
    const cid=convFor(uid);const sn=cid?snap(cid,mid):[];
    let{error}=await sb.from('reports').insert({reporter_id:S.me.id,reported_id:uid,message_id:mid||null,reason:r,snapshot:sn});
    if(error&&/snapshot/.test(error.message||'')){const r2=await sb.from('reports').insert({reporter_id:S.me.id,reported_id:uid,message_id:mid||null,reason:r});error=r2.error}
-   toast(error?('تعذر: '+error.message):'تم إرسال البلاغ للأدمن ✓')
+   toast(error?('البلاغ مابعتش: '+error.message):'تم إرسال البلاغ للأدمن ✓')
   }))]);
 };
 
 /* ---------- admin: report details + warn ---------- */
 async function warnUser(u){
  const{data,error}=await sb.rpc('start_dm',{other:u.id});
- if(error||!data)return toast(error?error.message:'تعذر');
+ if(error||!data)return toast(error?error.message:'البلاغ مابعتش');
  const body='⚠️ تحذير من إدارة Mo Chat: الرسائل أو السلوك اللي اتبعت مخالف. لو اتكرر الحساب هيتحظر.';
  const{error:e2}=await sb.from('messages').insert({id:crypto.randomUUID(),conversation_id:data,sender_id:S.me.id,kind:'text',body,mentions:[],forwarded:false,view_once:false});
  toast(e2?e2.message:'اتبعت التحذير ✓');

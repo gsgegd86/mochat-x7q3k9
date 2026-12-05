@@ -63,11 +63,11 @@ function decorate(){
 const _route=window.route;
 if(_route)window.route=function(){
  pauseAll();
- try{return _route.apply(this,arguments)}finally{setTimeout(()=>{try{decorate();applyAnim()}catch(e){}},60)}
+ try{return _route.apply(this,arguments)}finally{setTimeout(()=>{try{decorate();applyAnim();addDiagRow()}catch(e){}},60)}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();killDetached()}});
 window.addEventListener('pagehide',()=>{pauseAll();killDetached()});
-setInterval(()=>{try{decorate();applyAnim()}catch(e){}},1500);
+setInterval(()=>{try{decorate();applyAnim();addDiagRow()}catch(e){}},1500);
 
 /* cheap guards: a failure in one part must not take the screen down */
 function softErr(where,err){
@@ -76,7 +76,6 @@ function softErr(where,err){
  /* browser notices are not app failures: keep them in the buffer, never raise the bar */
  const quiet=/ResizeObserver loop|undelivered notifications/i.test(msg);
  try{const k='mc_errs';const a=JSON.parse(localStorage.getItem(k)||'[]');a.push({t:Date.now(),w:String(where||'').slice(0,80),m:msg,u:String(location.href).slice(0,140)});while(a.length>20)a.shift();localStorage.setItem(k,JSON.stringify(a))}catch(e){}
- try{if(window.sb&&sb.from){const q=sb.from('client_errors').insert({where_:String(where||'').slice(0,80),message:msg,url:String(location.href).slice(0,200)});if(q&&q.then)q.then(()=>{},()=>{})}}catch(e){}
  if(quiet)return;
  const net=!navigator.onLine||/Failed to fetch|NetworkError|Load failed|network error|net::|ERR_|timed out|timeout|aborted|AbortError/i.test(msg);
  if(net){
@@ -192,7 +191,7 @@ function themeScopeSheet(){
    if(!isAdminMe())return toast('ده للأدمن بس');
    const s2=sheet([h('h3',null,'تأكيد'),h('div',{class:'note'},'الثيم ده هيظهر لكل الناس على Mo Chat. متأكد؟'),
     ...list.map(id=>opt('🎨',(TNAME()[id]||id),async()=>{
-     try{localStorage.removeItem('mc_theme_id');if(window.MC_THEME_API&&MC_THEME_API.set)await MC_THEME_API.set('theme',{id});else throw new Error('no rpc')}catch(e){toast('تعذر الحفظ')}
+     try{localStorage.removeItem('mc_theme_id');if(window.MC_THEME_API&&MC_THEME_API.set)await MC_THEME_API.set('theme',{id});else throw new Error('no rpc')}catch(e){toast('ماحفظناش')}
      s2.close();s.close();
     }))]);
   }));
@@ -217,6 +216,43 @@ try{
 }catch(e){}
 setTimeout(()=>{try{const id=myTheme();if(id)applyMyTheme(id)}catch(e){}},1500);
 setTimeout(()=>{try{const id=myTheme();if(id)applyMyTheme(id)}catch(e){}},4000);
+
+
+/* ---------- diagnostics: last 20 errors kept on this device, admin only, one-tap copy ---------- */
+function diagList(){try{const a=JSON.parse(localStorage.getItem('mc_errs')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function diagText(){const a=diagList();if(!a.length)return 'no errors recorded';return a.map(e=>{let t='';try{t=new Date(e.t||0).toISOString()}catch(x){}return t+' | '+(e.w||'?')+' | '+(e.m||'')+' | '+(e.u||'')}).join('\n')}
+function diagSheet(){
+ const body=h('div',{id:'diagList'});
+ const fill=()=>{
+  const a=diagList().slice().reverse();
+  body.replaceChildren(...(a.length?a.map(e=>h('div',{class:'row glass'},
+   h('div',{class:'grow'},
+    h('div',{class:'t',style:{fontSize:'12.5px',direction:'ltr',textAlign:'left',wordBreak:'break-word'}},(e.w||'?')+' — '+(e.m||'')),
+    h('div',{class:'s',style:{direction:'ltr',textAlign:'left',fontSize:'11px'}},(()=>{try{return new Date(e.t||0).toLocaleString('ar-EG')}catch(x){return ''}})()+' · '+String(e.u||'').replace(/^https?:\/\/[^/]+/,'')))))
+   :[h('div',{class:'note',style:{textAlign:'center',margin:'18px 0'}},'مفيش أخطاء مسجلة')]));
+ };
+ const s=sheet([h('h3',null,'التشخيص'),
+  h('div',{class:'note'},'آخر 20 خطأ اتسجلوا على الجهاز ده بس، ومش بيتبعتوا لأي مكان.'),
+  body,
+  h('button',{class:'btn',onclick:async()=>{
+    const t=diagText();
+    try{await navigator.clipboard.writeText(t);toast('اتنسخ ✓')}
+    catch(_){try{const ta=h('textarea',{style:{position:'fixed',opacity:'0'}});ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('اتنسخ ✓')}catch(__){toast('مقدرناش ننسخ')}}
+   }},'انسخ الكل'),
+  opt('🗑','امسح الكل',()=>{try{localStorage.removeItem('mc_errs')}catch(e){};fill();toast('اتمسح')})]);
+ fill();
+}
+function addDiagRow(){
+ try{
+  if(!isAdminMe())return;
+  if(location.hash!=='#/settings')return;
+  const app=document.getElementById('app');if(!app||app.querySelector('#diagRow'))return;
+  const sc=app.querySelector('.scroll');if(!sc)return;
+  const r=srow('🧪','التشخيص','آخر 20 خطأ على الجهاز','›',diagSheet);
+  r.id='diagRow';sc.appendChild(r);
+ }catch(e){}
+}
+window.MC_DIAG={list:diagList,text:diagText,open:diagSheet};
 
 window.MC_V23={pauseAll,decorate,hideAI,themeScopeSheet,applyAnim,glowChat,animSheet,debugAnim:()=>({cid:curCid(),a:anims(),f:animFor(curCid())}),state:()=>({tracked:MEDIA.size,playing:[...MEDIA].filter(m=>!m.paused).length})};
 })();

@@ -18,7 +18,7 @@ window.pushRow=async function(row){
  if(typeof row.media_url==='string'&&row.media_url.startsWith('mcq:')){if(!S.queue.some(q=>q.id===row.id)){S.queue.push(row);save('mc_queue',S.queue)}if(navigator.onLine)flushQueue();return}
  const{error}=await sb.from('messages').insert(row);
  if(error){if(isNet(error)){if(!S.queue.some(q=>q.id===row.id)){S.queue.push(row);save('mc_queue',S.queue)}toast('مفيش نت، الرسالة هتتبعت لما النت يرجع')}
-  else{S.msgs[row.conversation_id]=(S.msgs[row.conversation_id]||[]).filter(x=>x.id!==row.id);toast('تعذر الإرسال: '+error.message);refreshView()}}};
+  else{S.msgs[row.conversation_id]=(S.msgs[row.conversation_id]||[]).filter(x=>x.id!==row.id);toast('الرسالة مابعتتش: '+error.message);refreshView()}}};
 let flushing=false;
 window.flushQueue=async function(){if(flushing||!navigator.onLine||!S.queue.length)return;flushing=true;
  try{for(const r0 of [...S.queue]){let r={...r0};

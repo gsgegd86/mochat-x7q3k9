@@ -114,9 +114,9 @@ async function pickWall(cid){
  inp.onchange=async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;
   toast('جاري رفع الخلفية...');
   try{const b=await compress(f,1400,.82);const url=await upload(b,'jpg','image/jpeg');
-   if(!url)return toast('فشل الرفع');
+   if(!url)return toast('الخلفية ماترفعتش');
    const cur=walls3()[cid]||{};setWall3(cid,{u:url,blur:cur.blur||0,dark:cur.dark||0});toast('اتحفظت الخلفية ✓');wallCtl(cid);
-  }catch(e){toast('تعذر: '+e.message)}};
+  }catch(e){toast('الخلفية ماترفعتش: '+e.message)}};
  inp.click();
 }
 function wallCtl(cid){
@@ -263,7 +263,7 @@ function adoptStyle(cfg){
  try{
   if(window.MC_COLOR&&MC_COLOR.applyColor)MC_COLOR.applyColor({h:cfg.h,s:cfg.s,r:cfg.r,blur:cfg.blur});
   toast('اتطبق الستايل ✓');
- }catch(e){toast('تعذر تطبيق الستايل')}
+ }catch(e){toast('الستايل ماتطبقش')}
 }
 
 /* ================= 9. live location ================= */
@@ -296,7 +296,7 @@ function startLive(cid,min){
   const row={id,conversation_id:cid,sender_id:S.me.id,kind:'text',body:LOC_TAG+JSON.stringify({lat:live.last.lat,lng:live.last.lng,exp,min}),view_once:false,file_size:null,mime:null,media_url:null,duration:null,reply_to:null,mentions:[],forwarded:false,expires_at:null};
   upsertMsg({...row,created_at:new Date().toISOString(),_pending:true});refreshView();
   sb.from('messages').insert(row).then(({error})=>{
-   if(error&&!/duplicate/i.test(error.message||'')){toast('تعذر بدء المشاركة: '+error.message);live=null;return}
+   if(error&&!/duplicate/i.test(error.message||'')){toast('المشاركة مابدأتش: '+error.message);live=null;return}
    const arr=S.msgs[cid]||[];const i=arr.findIndex(x=>x.id===id);if(i>=0){arr[i]._pending=false;arr[i].created_at=arr[i].created_at||new Date().toISOString()}refreshView();
    startUpdates();
   }).catch(()=>{});
@@ -430,7 +430,7 @@ if(_viewAdmin)window.viewAdmin=async function(){
      const btn=h('button',{class:'chip','data-acc':'1',onclick:async ev=>{
       ev.stopPropagation();
       try{const{data:u}=await sb.from('profiles').select('*').eq('id',r.reported_id).maybeSingle();
-       if(u&&window.userSheet)userSheet(u);else toast('مش لاقي الحساب')}catch(e){toast('تعذر فتح الحساب')}
+       if(u&&window.userSheet)userSheet(u);else toast('مش لاقي الحساب')}catch(e){toast('الحساب مافتحش')}
      }},'👤 الحساب');
      const row=[...c.querySelectorAll('div')].find(d=>d.style&&d.style.display==='flex'&&d.style.gap);
      (row||c).append(btn);
