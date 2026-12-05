@@ -99,6 +99,7 @@ function sheetSet(){
 /* ---------- settings row ---------- */
 function addRow(){
  try{
+  if(location.hash!=='#/settings/security')return;   /* the PIN row belongs to the security screen only */
   const sc=document.querySelector('.scroll');if(!sc)return;
   if(document.getElementById('pinRow'))return;
   const rows=[...sc.querySelectorAll('.row')];
