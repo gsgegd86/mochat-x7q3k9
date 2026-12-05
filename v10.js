@@ -128,7 +128,13 @@ function announceSheet(){
  const ta=h('textarea',{class:'inp',rows:3,placeholder:'نص الإعلان اللي هيظهر لكل المستخدمين'});
  const lu=h('input',{class:'inp',type:'url',placeholder:'لينك اختياري (https://…)',style:{marginTop:'8px'}});
  const ll=h('input',{class:'inp',type:'text',placeholder:'نص الزرار (اختياري) — مثال: افتح',style:{marginTop:'8px'}});
- const s=sheet([h('h3',null,'📢 إشعار جماعي'),h('div',{class:'note'},'بيظهر لكل الناس مرة واحدة، وفيه إعلان واحد بس في نفس الوقت.'),ta,lu,ll,h('button',{class:'btn',onclick:()=>{const t=ta.value.trim();if(!t)return toast('اكتب النص');const url=(lu.value||'').trim();const label=(ll.value||'').trim();if(url&&!/^https?:\/\//.test(url))return toast('اللينك لازم يبدأ بـ http');setSetting('announce',{text:t,url:url||null,label:label||null,at:Date.now()});s.close()}},'نشر'),opt('🗑️','إلغاء الإعلان الحالي',()=>{setSetting('announce',{text:'',at:Date.now()});s.close()})]);
+ const cur=window.MC_ANN||null;
+ if(cur&&cur.text){ta.value=cur.text;if(cur.url)lu.value=cur.url;if(cur.label)ll.value=cur.label}
+ const repub=()=>{const a=window.MC_ANN;if(!a||!a.text)return toast('مفيش إعلان حالي');
+  const t=ta.value.trim()||a.text;const url=(lu.value||'').trim();const label=(ll.value||'').trim();
+  if(url&&!/^https?:\/\//.test(url))return toast('اللينك لازم يبدأ بـ http');
+  setSetting('announce',{text:t,url:url||null,label:label||null,at:Date.now()});s.close()};
+ const s=sheet([h('h3',null,'📢 إشعار جماعي'),h('div',{class:'note'},'بيظهر لكل الناس مرة واحدة، وفيه إعلان واحد بس في نفس الوقت.'),ta,lu,ll,h('button',{class:'btn',onclick:()=>{const t=ta.value.trim();if(!t)return toast('اكتب النص');const url=(lu.value||'').trim();const label=(ll.value||'').trim();if(url&&!/^https?:\/\//.test(url))return toast('اللينك لازم يبدأ بـ http');setSetting('announce',{text:t,url:url||null,label:label||null,at:Date.now()});s.close()}} ,'نشر'),opt('🔁','إعادة نشر الإعلان الحالي',repub),opt('🗑️','إلغاء الإعلان الحالي',()=>{setSetting('announce',{text:'',at:Date.now()});s.close()})]);
 }
 const _viewAdmin=window.viewAdmin;
 if(_viewAdmin)window.viewAdmin=async function(){
