@@ -1,7 +1,7 @@
 /* Mo Chat v9 — honest notification row + in-app update check + app version */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='40';
+const APP_VER='44';
 window.MC_APP_VER=APP_VER;
 const APK='https://gsgegd86.github.io/mochat-x7q3k9/mochat.apk';
 const VURL=()=>window.MC_VURL||'https://gsgegd86.github.io/mochat-x7q3k9/version.json';
@@ -47,7 +47,7 @@ const _vs=window.viewSettings;
 if(_vs)window.viewSettings=function(){
  _vs();
  try{const sc=Q('.scroll');if(sc&&!Q('#v9ver',sc)){
-  const n=h('div',{class:'note',id:'v9ver',style:{textAlign:'center'}},'Mo Chat · نسخة '+APP_VER+(isNative()?' (تطبيق)':''));
+  const n=h('div',{class:'note',id:'v9ver',style:{textAlign:'center'}},'Mo Chat · نسخة '+(window.MC_VER&&window.MC_VER.version?window.MC_VER.version:APP_VER)+(isNative()?' (تطبيق)':''));
   sc.append(n);
  }}catch(e){}
 };
