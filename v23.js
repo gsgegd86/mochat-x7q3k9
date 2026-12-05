@@ -222,7 +222,7 @@ setTimeout(()=>{try{const id=myTheme();if(id)applyMyTheme(id)}catch(e){}},4000);
 function diagList(){try{const a=JSON.parse(localStorage.getItem('mc_errs')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function diagText(){const a=diagList();if(!a.length)return 'no errors recorded';return a.map(e=>{let t='';try{t=new Date(e.t||0).toISOString()}catch(x){}return t+' | '+(e.w||'?')+' | '+(e.m||'')+' | '+(e.u||'')}).join('\n')}
 function diagSheet(){
- const body=h('div',{id:'diagList'});
+ const body=h('div',{id:'diagList',style:{maxHeight:'52vh',overflowY:'auto',overflowX:'hidden',paddingRight:'2px'}});
  const fill=()=>{
   const a=diagList().slice().reverse();
   body.replaceChildren(...(a.length?a.map(e=>h('div',{class:'row glass'},
