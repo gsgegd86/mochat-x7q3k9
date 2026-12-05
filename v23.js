@@ -71,13 +71,17 @@ setInterval(()=>{try{decorate();applyAnim()}catch(e){}},1500);
 
 /* cheap guards: a failure in one part must not take the screen down */
 function softErr(where,err){
- try{console.warn('[mc]',where,err&&err.message||err)}catch(e){}
+ let msg='';try{msg=String((err&&err.message)||err||'').slice(0,200)}catch(e){}
+ try{console.warn('[mc]',where,msg)}catch(e){}
+ try{const k='mc_errs';const a=JSON.parse(localStorage.getItem(k)||'[]');a.push({t:Date.now(),w:String(where||'').slice(0,80),m:msg,u:String(location.href).slice(0,140)});while(a.length>20)a.shift();localStorage.setItem(k,JSON.stringify(a))}catch(e){}
+ try{if(window.sb&&sb.from){const q=sb.from('client_errors').insert({where_:String(where||'').slice(0,80),message:msg,url:String(location.href).slice(0,200)});if(q&&q.then)q.then(()=>{},()=>{})}}catch(e){}
  const now=Date.now();if(now-lastToast<6000)return;lastToast=now;
- try{toast('حصلت مشكلة مؤقتة — التطبيق شغال')}catch(e){}
+ try{toast('حصلت مشكلة مؤقتة — التطبيق شغال · '+(where||'?')+': '+msg)}catch(e){}
 }
 window.addEventListener('error',e=>{
  if(e&&e.target&&e.target!==window&&e.target.tagName)return;
- softErr('error',e&&e.message);
+ const at=((e&&e.filename)||'').split('/').pop()+' :'+((e&&e.lineno)||0);
+ softErr(at,e&&e.message);
 },true);
 window.addEventListener('unhandledrejection',e=>{
  const r=e&&e.reason;const msg=String((r&&r.message)||r||'');
