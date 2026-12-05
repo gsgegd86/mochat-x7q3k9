@@ -22,3 +22,6 @@
 /* one-time glow on a chat he is not looking at */
 .mc-glow{animation:mcGlow 1.35s ease-out 2}
 @keyframes mcGlow{0%{box-shadow:0 0 0 0 transparent}35%{box-shadow:0 0 0 2px var(--acc),0 0 26px 8px var(--acc2)}100%{box-shadow:0 0 0 0 transparent}}
+/* settings rows: no empty trailing box when a row has no value */
+.row>span:empty,.srow>span:empty{display:none}
+.row .grow+span:empty{display:none}
