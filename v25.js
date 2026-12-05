@@ -16,7 +16,7 @@ function showGate(){
  const len=M.len();
  let val='', busy=false;
  const box=h('div',{class:'lock pinLock'});
- const dotsEl=dots(len,0);
+ let dotsEl=dots(len,0);
  const msg=h('div',{class:'pinMsg'},'');
  const wrap=h('div',{class:'pinPad'});
  const keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];
@@ -67,7 +67,7 @@ function sheetSet(){
  const box=h('div',{class:'pinSheet'});
  let step=1,first='',val='';
  const title=h('div',{class:'pinTitle'},'اختار رقم سري من ٤ لـ ٦ أرقام');
- const dotsEl=dots(4,0);
+ let dotsEl=dots(4,0);
  const msg=h('div',{class:'pinMsg'},'');
  const pad=h('div',{class:'pinPad'});
  const okBtn=h('button',{class:'btn',style:'width:100%;margin-top:10px;opacity:.45'},'تأكيد');
