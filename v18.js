@@ -162,7 +162,7 @@ async function flush(){
  const keep=[];
  for(const x of q){
   if(x.at>Date.now()){keep.push(x);continue}
-  try{await sendMsg(x.cid,{body:x.body});toast('اتبعتت الرسالة المجدولة ✓')}catch(e){keep.push(x)}
+  try{await sendMsg(x.cid,{body:x.body},x.id);toast('اتبعتت الرسالة المجدولة ✓')}catch(e){keep.push(x)}
  }
  saveSched(keep);
 }

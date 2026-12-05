@@ -1,7 +1,7 @@
 /* Mo Chat v10 — admin themes, contact rename, hidden admin/AI, story shine, announce, push tokens */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='31';window.MC_APP_VER=APP_VER;
+const APP_VER='32';window.MC_APP_VER=APP_VER;
 const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const HIDDEN=/^(moai|mo_ai|mo-ai|echo_bot|echo|support_bot)$/i;
 const isHidden=p=>!p||p.is_admin||HIDDEN.test(p.username||'');
@@ -33,11 +33,10 @@ function applyThemeId(id){
  window.MC_THEME=id;
 }
 async function loadTheme(){
- try{const{data}=await sb.from('app_settings').select('key,value').in('key',['theme','announce','autoreply']);
+ try{const{data}=await sb.from('app_settings').select('key,value').in('key',['theme','announce']);
   (data||[]).forEach(r=>{
    if(r.key==='theme'&&r.value&&r.value.id)applyThemeId(r.value.id);
    if(r.key==='announce')window.MC_ANN=r.value||null;
-   if(r.key==='autoreply')window.MC_AR=r.value||null;
   })}catch(e){}
 }
 
@@ -104,7 +103,7 @@ function showAnnounce(){
 window.addEventListener('hashchange',()=>setTimeout(showAnnounce,700));
 
 /* ---------- admin: themes, announcement, auto-reply text ---------- */
-async function setSetting(k,v){const{error}=await sb.rpc('admin_set_setting',{k,v});if(error)return toast(error.message);toast('اتحفظ ✓');if(k==='theme')applyThemeId(v.id);if(k==='announce')window.MC_ANN=v;if(k==='autoreply')window.MC_AR=v}
+async function setSetting(k,v){const{error}=await sb.rpc('admin_set_setting',{k,v});if(error)return toast(error.message);toast('اتحفظ ✓');if(k==='theme')applyThemeId(v.id);if(k==='announce')window.MC_ANN=v}
 function themePicker(){
  const s=sheet([h('h3',null,'🎨 ثيم التطبيق (لكل المستخدمين)'),h('div',{class:'note'},'الثيم بيتطبق على كل الشاشات لكل الناس.'),
   h('div',{class:'thsw'},Object.entries(THEMES).map(([id,t])=>h('div',{onclick:()=>{setSetting('theme',{id});s.close()}},h('i',{style:{background:`linear-gradient(135deg,${t.v['--acc']||'#6c5ce7'},${t.v['--acc2']||'#00b8d9'})`}}),t.n)))]);
@@ -112,11 +111,6 @@ function themePicker(){
 function announceSheet(){
  const ta=h('textarea',{class:'inp',rows:3,placeholder:'نص الإعلان اللي هيظهر لكل المستخدمين'});
  const s=sheet([h('h3',null,'📢 إشعار جماعي'),ta,h('button',{class:'btn',onclick:()=>{const t=ta.value.trim();if(!t)return toast('اكتب النص');setSetting('announce',{text:t,at:Date.now()});s.close()}},'نشر'),opt('🗑️','إلغاء الإعلان الحالي',()=>{setSetting('announce',{text:'',at:Date.now()});s.close()})]);
-}
-function arSheet(){
- const ta=h('textarea',{class:'inp',rows:3,value:(window.MC_AR&&window.MC_AR.text)||'تم استلام رسالتك ✅ سيتم الرد عليك خلال ٢٤ ساعة.'});
- const s=sheet([h('h3',null,'💬 رد الدعم التلقائي'),h('div',{class:'note'},'بيتبعت تلقائيًا أول رسالة من أي مستخدم للدعم، ومرة كل 24 ساعة.'),ta,
-  h('button',{class:'btn',onclick:()=>{const t=ta.value.trim();if(!t)return;setSetting('autoreply',{text:t});s.close()}},'حفظ')]);
 }
 const _viewAdmin=window.viewAdmin;
 if(_viewAdmin)window.viewAdmin=async function(){
@@ -164,7 +158,7 @@ async function initPush(){
  }catch(e){}
 }
 
-window.MC_APPLY_THEME=applyThemeId;window.MC_ALIASES=applyAliases;window.MC_ADMIN={themePicker,announceSheet,arSheet,renameContact,showAnnounce};
+window.MC_APPLY_THEME=applyThemeId;window.MC_ALIASES=applyAliases;window.MC_ADMIN={themePicker,announceSheet,renameContact,showAnnounce};
 
 /* ---------- boot ---------- */
 const _boot=window.boot;

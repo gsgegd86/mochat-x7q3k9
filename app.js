@@ -127,8 +127,9 @@ function notify(m){
 }
 
 /* ---------- sending / offline queue ---------- */
-async function sendMsg(cid,o){
- const id=crypto.randomUUID(),c=conv(cid);
+async function sendMsg(cid,o,fid){
+ const id=fid||crypto.randomUUID(),c=conv(cid);
+ if(!fid){const sig=cid+'|'+(o.kind||'text')+'|'+(o.body||'')+'|'+(o.media_url||'');const nw=Date.now();if(S._lastSend&&S._lastSend.sig===sig&&nw-S._lastSend.at<2000)return;S._lastSend={sig,at:nw}}
  const row={id,conversation_id:cid,sender_id:S.me.id,kind:o.kind||'text',body:o.body||'',view_once:!!o.view_once,file_size:o.file_size||null,mime:o.mime||null,media_url:o.media_url||null,duration:o.duration||null,reply_to:o.reply_to||null,mentions:o.mentions||[],forwarded:!!o.forwarded,expires_at:c.disappearing_secs?new Date(Date.now()+c.disappearing_secs*1000).toISOString():null};
  upsertMsg({...row,created_at:new Date().toISOString(),_pending:true});refreshView();
  await pushRow(row);
@@ -137,6 +138,7 @@ async function pushRow(row){
  const{error}=await sb.from('messages').insert(row);
  if(error){
   if(!navigator.onLine||/fetch|network|load failed/i.test(error.message)){if(!S.queue.some(q=>q.id===row.id)){S.queue.push(row);save('mc_queue',S.queue)}toast('مفيش نت، الرسالة هتتبعت لما النت يرجع')}
+  else if(/duplicate/i.test(error.message)){const arr=S.msgs[row.conversation_id]||[];const i=arr.findIndex(x=>x.id===row.id);if(i>=0)arr[i]={...arr[i],_pending:false};refreshView()}
   else{S.msgs[row.conversation_id]=(S.msgs[row.conversation_id]||[]).filter(x=>x.id!==row.id);toast('تعذر الإرسال: '+error.message);refreshView()}
  }
 }
