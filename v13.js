@@ -24,7 +24,7 @@ async function pop(title,body,data){
  if(!ready)await setup();
  if(!ready)return;
  try{
-  await L.schedule({notifications:[{id:nid++,title:title||'Mo Chat',body:body||'رسالة جديدة',channelId:'mochat_v2',sound:'default',smallIcon:'ic_stat_icon_config_sample',extra:data||{}}]});
+  await L.schedule({notifications:[{id:nid++,title:title||'Mo Chat',body:body||'رسالة جديدة',channelId:(window.MC_CHANNEL||'mochat_v2'),smallIcon:'ic_stat_icon_config_sample',extra:data||{}}]});
  }catch(e){try{await L.schedule({notifications:[{id:nid++,title:title||'Mo Chat',body:body||'رسالة جديدة',extra:data||{}}]})}catch(_){}}
 }
 window.mcPop=pop;

@@ -1,13 +1,18 @@
-/* Mo Chat v16 — three sounds: send tick, receive-in-open-chat, notification (channel mochat_v2) */
+/* Mo Chat v16 — الأصوات: إرسال، استقبال جوه الشات، وإشعار (النغمة بتتختار من v20) */
 (function(){
-const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const FILES={send:{s1:'snd-send.mp3',s2:'snd-send2.mp3',s3:'snd-send3.mp3'},
+ recv:{r1:'snd-recv.mp3',r2:'snd-recv2.mp3',r3:'snd-recv3.mp3'},
+ notify:{n1:'snd-notify.mp3',n2:'snd-notify2.mp3',n3:'snd-notify3.mp3',n4:'snd-notify4.mp3'}};
+const DEF={send:'s1',recv:'r1',notify:'n1'};
 const A={};
-function preload(){['send','recv','notify'].forEach(k=>{try{const a=new Audio('snd-'+k+'.mp3');a.preload='auto';a.volume=k==='send'?0.5:0.7;A[k]=a}catch(e){}})}
-function play(k){
- const a=A[k];if(!a)return;
- try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
-}
+function cfg(){try{return JSON.parse(localStorage.getItem('mc_snd')||'{}')||{}}catch(e){return{}}}
+function pick(k,key){const m=FILES[k]||{};const c=key||cfg()[k]||DEF[k];if(c==='off')return null;return m[c]||m[DEF[k]]||null}
+function get(f){if(!f)return null;if(!A[f]){try{const a=new Audio(f);a.preload='auto';a.volume=0.7;A[f]=a}catch(e){return null}}return A[f]}
+function play(k,key){const a=get(pick(k,key));if(!a)return;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 window.mcSound=play;
+window.mcSoundPick=pick;
+window.mcSoundFiles=FILES;
+function preload(){['send','recv','notify'].forEach(k=>get(pick(k)))}
 preload();
 
 /* send sound */
@@ -32,24 +37,6 @@ if(_upsert)window.upsertMsg=function(m){
  return r;
 };
 
-/* custom notification channel (new id because a channel's sound is fixed once created) */
-const PN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications;
-const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
-async function channel(){
- if(!isNative())return;
- try{
-  const L=LN();
-  if(L&&L.createChannel)await L.createChannel({id:'mochat_v2',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:1,sound:'mochat_notify'});
- }catch(e){}
- try{
-  const P=PN();
-  if(P&&P.createChannel)await P.createChannel({id:'mochat_v2',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:1,sound:'mochat_notify'});
- }catch(e){}
-}
-window.mcChannel=channel;
-setTimeout(channel,1500);
-setTimeout(channel,6000);
-
-/* local notifications should use the new channel */
+/* القناة بقت بتتحدد من v20 حسب النغمة المختارة */
 window.MC_CHANNEL='mochat_v2';
 })();

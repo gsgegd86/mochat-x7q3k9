@@ -196,12 +196,12 @@ window.addEventListener('hashchange',()=>{if(/^#\/c\//.test(location.hash))$$('.
   if(started||!window.S||!S.me)return;started=true;
   try{
    PN.addListener('registration',async t=>{try{await sb.from('push_tokens').upsert({user_id:S.me.id,token:t.value,platform:'android'},{onConflict:'token'});localStorage.setItem('mc_fcm',t.value)}catch(e){}});
-   PN.addListener('registrationError',e=>console.log('fcm reg error',JSON.stringify(e)));
+   PN.addListener('registrationError',e=>{window.MC_PUSH_ERR='تسجيل FCM: '+((e&&(e.error||e.message))||'')});
    PN.addListener('pushNotificationActionPerformed',a=>{const cid=a.notification&&a.notification.data&&a.notification.data.cid;if(cid)location.hash='/c/'+cid});
    let p=await PN.checkPermissions();
    if(p.receive!=='granted')p=await PN.requestPermissions();
    if(p.receive==='granted'){try{await PN.createChannel({id:'msgs',name:'الرسائل',description:'رسائل Mo Chat',importance:5,visibility:1,vibration:true})}catch(e){}await PN.register()}
-  }catch(e){console.log('fcm',e&&e.message)}
+  }catch(e){window.MC_PUSH_ERR='FCM: '+((e&&e.message)||'')}
  }
  const _b=window.boot;
  window.boot=async function(){await _b.apply(this,arguments);if(window.S&&S.me)setTimeout(reg,2500)};

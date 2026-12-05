@@ -43,7 +43,7 @@ function disSheet(cid){
    h('button',{class:'btn',onclick:async()=>{
      const v=parse(document.getElementById('disinp').value);
      if(!v)return toast('اكتب مدة صح، مثال 12:30 أو 45');
-     if(v<5)return toast('أقل مدة ٥ ثواني');
+     if(v<60)return toast('أقل مدة دقيقة — للثواني اختار ١٠ ثواني من اللي فوق');
      if(v>2592000)return toast('أقصى مدة ٣٠ يوم');
      if(await setDis(cid,v)){s.close();toast('الرسائل هتختفي بعد '+lbl(v));route()}
    }},'تطبيق المدة')),
@@ -61,5 +61,5 @@ window.attachSheet=function(cid,fileI){
  row.id='disrow';
  (s.querySelector('.glass')||s).prepend(row);
 };
-window.MC_APP_VER='30';
+window.MC_APP_VER='31';
 })();
