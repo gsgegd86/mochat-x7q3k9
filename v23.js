@@ -63,11 +63,11 @@ function decorate(){
 const _route=window.route;
 if(_route)window.route=function(){
  pauseAll();
- try{return _route.apply(this,arguments)}finally{setTimeout(()=>{try{decorate()}catch(e){}},60)}
+ try{return _route.apply(this,arguments)}finally{setTimeout(()=>{try{decorate();applyAnim()}catch(e){}},60)}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();killDetached()}});
 window.addEventListener('pagehide',()=>{pauseAll();killDetached()});
-setInterval(()=>{try{decorate()}catch(e){}},1500);
+setInterval(()=>{try{decorate();applyAnim()}catch(e){}},1500);
 
 /* cheap guards: a failure in one part must not take the screen down */
 function softErr(where,err){
@@ -91,7 +91,7 @@ setTimeout(async()=>{
   if(!('indexedDB'in window))return;
   const db=await new Promise((res,rej)=>{const r=indexedDB.open('mc_cache',1);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
   if(!db.objectStoreNames.contains('msgs'))return;
-  const cids=new Set(Object.keys((window.S&&S.convs)||{}));
+  const cids=new Set(Object.keys((typeof S!=='undefined'&&S&&S.convs)||{}));
   const all=await new Promise(res=>{try{const q=db.transaction('msgs').objectStore('msgs').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}});
   const junk=all.filter(k=>!cids.has(k));
   if(junk.length){const t=db.transaction('msgs','readwrite');junk.forEach(k=>{try{t.objectStore('msgs').delete(k)}catch(e){}})}
@@ -99,5 +99,111 @@ setTimeout(async()=>{
  }catch(e){}
 },4000);
 
-window.MC_V23={pauseAll,decorate,state:()=>({tracked:MEDIA.size,playing:[...MEDIA].filter(m=>!m.paused).length})};
+
+/* Mo AI stays out of the UI entirely (Amr asked for it hidden) */
+function hideAI(){
+ try{
+  document.querySelectorAll('.row,.srow,button,.opt,.sheet div,.conv,.clist .item,li').forEach(el=>{
+   const t=(el.textContent||'').trim();
+   if(!t||t.length>80)return;
+   if(/Mo AI/i.test(t)){
+    const host=el.closest('.row,.opt,button')||el;
+    if(host&&host.parentNode)host.parentNode.removeChild(host);
+   }
+  });
+ }catch(e){}
+}
+const _routeAI=window.route;
+if(_routeAI)window.route=function(){const r=_routeAI.apply(this,arguments);setTimeout(hideAI,80);return r};
+setInterval(hideAI,2500);
+
+
+/* per-chat arrival animation + one-time glow for a chat he is not looking at */
+const curCid=()=>{try{return (typeof S!=='undefined'&&S&&S.cur)?S.cur.cid:null}catch(e){return null}};
+const anims=()=>{try{return JSON.parse(localStorage.getItem('mc_anim')||'{}')}catch(e){return {}}};
+const animFor=cid=>{const a=anims();return a[cid]||'in'};
+function applyAnim(){
+ try{const box=document.getElementById('msgs');if(!box)return;
+  const cid=curCid();
+  box.dataset.anim=cid?animFor(cid):'in';
+ }catch(e){}
+}
+const _rmA=window.renderMsgs;
+if(_rmA)window.renderMsgs=function(){const r=_rmA.apply(this,arguments);applyAnim();return r};
+function glowChat(cid){
+ try{
+  if(!cid)return;
+  const cur=curCid();
+  if(cur===cid&&!document.hidden)return;      /* he is looking at it: no glow */
+  const row=document.querySelector('#clist [data-cid="'+cid+'"]');
+  if(!row)return;
+  row.classList.remove('mc-glow');void row.offsetWidth;row.classList.add('mc-glow');
+  setTimeout(()=>{try{row.classList.remove('mc-glow')}catch(e){}},2700);
+ }catch(e){}
+}
+const _notify=window.notify;
+if(_notify)window.notify=function(m){try{glowChat(m&&m.conversation_id)}catch(e){};return _notify.apply(this,arguments)};
+function animSheet(cid){
+ const cur=animFor(cid);
+ const pick=(k,l)=>opt('🎬',l,()=>{const a=anims();a[cid]=k;try{localStorage.setItem('mc_anim',JSON.stringify(a))}catch(e){}s.close();applyAnim();toast('اتحفظت ✓')},cur===k?'on':'');
+ const s=sheet([h('h3',null,'🎬 حركة وصول الرسائل'),
+  h('div',{class:'note'},'الحركة دي بتخص الشات ده لوحده.'),
+  pick('in','ظهور عادي'),pick('pop','نبضة خفيفة'),pick('fade','تلاشي'),pick('none','من غير حركة')]);
+}
+window.MC_ANIM_ROW=function(cid){
+ try{
+  const row=srow('🎬','حركة وصول الرسائل',({in:'ظهور عادي',pop:'نبضة خفيفة',fade:'تلاشي',none:'من غير حركة'})[animFor(cid)]||'ظهور عادي',h('span'),()=>animSheet(cid));
+  row.id='v23anim';return row;
+ }catch(e){return null}
+};
+
+
+function themeIds(){try{return (window.MC_THEME_API&&MC_THEME_API.ids)||[]}catch(e){return []}}
+function myTheme(){try{return localStorage.getItem('mc_theme_id')||''}catch(e){return ''}}
+function applyMyTheme(id){
+ try{if(window.MC_THEME_API&&MC_THEME_API.apply)MC_THEME_API.apply(id||'def')}catch(e){}
+ try{if(id&&id!=='def')localStorage.setItem('mc_theme_id',id);else localStorage.removeItem('mc_theme_id')}catch(e){}
+}
+function isAdminMe(){try{return !!(typeof S!=='undefined'&&S&&S.me&&S.me.is_admin)}catch(e){return false}}
+const TNAME=()=>(window.MC_THEME_API&&MC_THEME_API.names)||{def:'افتراضي',green:'نيون أخضر',gold:'ذهبي',ruby:'ياقوت'};
+function themeScopeSheet(){
+ const cur=myTheme()||'def';
+ const list=themeIds();
+ const kids=[h('h3',null,'🎨 ثيم التطبيق'),h('div',{class:'note'},'التغيير هنا بيخصك انت لوحدك.')];
+ list.forEach(id=>kids.push(h('div',{class:'row glass',onclick:()=>{applyMyTheme(id);s.close();toast('اتطبق عليك ✓')}},
+   h('div',{class:'grow'},h('div',{class:'t'},(TNAME()[id]||id)),h('div',{class:'s'},id===cur?'المستخدم دلوقتي':'')),
+   id===cur?h('span',null,'✓'):h('span'))));
+ if(isAdminMe()){
+  kids.push(h('div',{class:'note'},'⚠️ الخيار اللي تحت بيغيّر الثيم لكل المستخدمين، مش ليك بس.'));
+  kids.push(opt('🌍','طبّق على كل المستخدمين…',()=>{
+   if(!isAdminMe())return toast('ده للأدمن بس');
+   const s2=sheet([h('h3',null,'تأكيد'),h('div',{class:'note'},'الثيم ده هيظهر لكل الناس على Mo Chat. متأكد؟'),
+    ...list.map(id=>opt('🎨',(TNAME()[id]||id),async()=>{
+     try{localStorage.removeItem('mc_theme_id');if(window.MC_THEME_API&&MC_THEME_API.set)await MC_THEME_API.set('theme',{id});else throw new Error('no rpc')}catch(e){toast('تعذر الحفظ')}
+     s2.close();s.close();
+    }))]);
+  }));
+ }
+ const s=sheet(kids);
+}
+window.MC_THEME_ROW=function(){
+ try{return srow('🎨','ثيم التطبيق','يخصك انت · أو لكل الناس لو انت أدمن',h('span'),()=>themeScopeSheet())}catch(e){return null}
+};
+/* his own theme always wins over the global one */
+try{
+ const api=window.MC_THEME_API;
+ if(api&&api.apply){
+  const orig=api.apply;
+  api.apply=function(id){
+   const r=orig.apply(this,arguments);
+   const mine=myTheme();
+   if(mine&&id!==mine){setTimeout(()=>{try{orig.call(api,mine)}catch(e){}},0)}
+   return r;
+  };
+ }
+}catch(e){}
+setTimeout(()=>{try{const id=myTheme();if(id)applyMyTheme(id)}catch(e){}},1500);
+setTimeout(()=>{try{const id=myTheme();if(id)applyMyTheme(id)}catch(e){}},4000);
+
+window.MC_V23={pauseAll,decorate,hideAI,themeScopeSheet,applyAnim,glowChat,animSheet,debugAnim:()=>({cid:curCid(),a:anims(),f:animFor(curCid())}),state:()=>({tracked:MEDIA.size,playing:[...MEDIA].filter(m=>!m.paused).length})};
 })();

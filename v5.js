@@ -56,7 +56,7 @@
   };
   const _nc2=window.newChatSheet;
   window.newChatSheet=function(){_nc2();if(!(S.settings&&S.settings.aiBot))return;const sh=[...document.querySelectorAll('.sheet')].pop();const box=sh&&sh.firstChild;if(!box||!box.append)return;
-   box.append(opt('🤖','Mo AI — مساعد ذكي',()=>{sh.remove?sh.remove():0;aiOpen()}))};
+   if(window.MC_SHOW_AI)box.append(opt('🤖','Mo AI — مساعد ذكي',()=>{sh.remove?sh.remove():0;aiOpen()}))};
   window.aiThink=function(cid,on){
    let el=document.getElementById('aithink');
    if(on){if(!el){el=document.createElement('div');el.id='aithink';el.className='msg ot aith';

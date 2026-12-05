@@ -97,7 +97,7 @@ function bubbleSheet(){
 /* ================= 4. chat wallpaper image + blur/darken ================= */
 const walls3=()=>L('mc_wall3',{});
 function setWall3(cid,cfg){const m=walls3();if(cfg==null)delete m[cid];else m[cid]=cfg;SV('mc_wall3',m);paintBg()}
-function paintBg(){
+function paintBg(){try{
  const cid=S.cur&&S.cur.cid;const chat=Q('.chat');if(!chat)return;
  let lay=Q('#mc-bg',chat);
  const w=cid?walls3()[cid]:null;
@@ -107,7 +107,7 @@ function paintBg(){
  lay.style.backgroundImage='url("'+w.u+'")';
  lay.style.filter='blur('+(w.blur||0)+'px) brightness('+(1-(w.dark||0))+')';
  lay.style.transform='scale('+(1+Math.min(.06,(w.blur||0)/400))+')';
-}
+}catch(e){try{console.warn('bg',e)}catch(_){}}}
 async function pickWall(cid){
  const inp=h('input',{type:'file',accept:'image/*',style:{display:'none'}});
  document.body.append(inp);
@@ -131,6 +131,8 @@ function wallCtl(cid){
   h('div',{class:'note'},'تمويه'),b,
   h('div',{class:'note'},'تغميق'),d,
   opt('🧹','شيل الخلفية',()=>{setWall3(cid,null);s.close();toast('اتشالت ✓')})]);
+ s.classList.add('mc-livepreview');
+ try{paintBg()}catch(e){}
 }
 
 /* ================= 5. arrival flash ================= */
@@ -189,14 +191,24 @@ window.voiceEl=function(m){
  const lbl=h('span',{style:{fontSize:'12px'}},fmtDur(m.duration||0));
  const spb=h('button',{class:'sp'},'1x');
  function stopOthers(){QA('audio').forEach(x=>{if(x!==a)try{x.pause()}catch(e){}})}
+ const root=h('div',{class:'voice','data-vid':m.id});
+ const setPlaying=on=>{root.classList.toggle('on',!!on);pl.textContent=on?'⏸':'▶';pl.setAttribute('aria-label',on?'إيقاف مؤقت':'تشغيل')};
  pl.onclick=ev=>{ev.stopPropagation();
-  if(a.paused){stopOthers();a.play().catch(()=>toast('تعذر التشغيل'))}else a.pause()};
- a.onplay=()=>{pl.textContent='⏸';window.MC_PLAYING={cid:m.conversation_id,id:m.id}};
- a.onpause=()=>pl.textContent='▶';
- a.onended=()=>{pl.textContent='▶';pg.style.width='0';window.MC_PLAYING=null;autoNext(m)};
+  if(a.paused){stopOthers();a.play().then(()=>setPlaying(true)).catch(()=>toast('تعذر التشغيل'))}else a.pause()};
+ a.onplay=()=>{setPlaying(true);window.MC_PLAYING={cid:m.conversation_id,id:m.id}};
+ a.onpause=()=>setPlaying(false);
+ a.onended=()=>{setPlaying(false);pg.style.width='0';window.MC_PLAYING=null;autoNext(m)};
  a.ontimeupdate=()=>{const d=m.duration||a.duration||1;pg.style.width=Math.min(100,a.currentTime/d*100)+'%';lbl.textContent=fmtDur(a.currentTime)};
+ let dragging=false;
+ const dur=()=>m.duration||a.duration||0;
+ const seekTo=ev=>{const r=wave.getBoundingClientRect();if(!r.width)return;const f=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width));const d=dur();if(d>0){try{a.currentTime=f*d}catch(e){}pg.style.width=(f*100)+'%';lbl.textContent=fmtDur(f*d)}};
+ wave.addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();dragging=true;try{wave.setPointerCapture(ev.pointerId)}catch(e){}seekTo(ev)});
+ wave.addEventListener('pointermove',ev=>{if(!dragging)return;ev.stopPropagation();seekTo(ev)});
+ wave.addEventListener('pointerup',ev=>{dragging=false;ev.stopPropagation()});
+ wave.addEventListener('pointercancel',()=>{dragging=false});
  spb.onclick=ev=>{ev.stopPropagation();sp=sp===1?1.5:sp===1.5?2:1;a.playbackRate=sp;spb.textContent=sp+'x'};
- return h('div',{class:'voice','data-vid':m.id},pl,wave,lbl,spb);
+ root.append(pl,wave,lbl,spb);
+ return root;
 };
 function autoNext(m){
  const cid=m.conversation_id;const list=vis(cid).filter(x=>x.kind==='voice'&&!x.deleted_for_all&&x.media_url);
@@ -409,6 +421,7 @@ if(_userSheet)window.userSheet=async function(u){
 };
 
 /* ================= 13. post-render decorations ================= */
+function tileURL(lat,lng,z){z=z||15;const n=Math.pow(2,z);const x=Math.floor((lng+180)/360*n);const y=Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n);return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
 function cardFor(m){
  if(typeof m.body!=='string')return null;
  if(m.body.startsWith(STYLE_TAG)){
@@ -425,10 +438,15 @@ function cardFor(m){
   const stopped=m.body.startsWith(LOCSTOP_TAG)||expired||!running;
   const left=cfg.exp?Math.max(0,Math.round((cfg.exp-Date.now())/60000)):0;
   const mp=h('div',{class:'mp'},'📍',h('span',(cfg.lat?cfg.lat.toFixed(5)+', '+cfg.lng.toFixed(5):'موقعك')));
+  const mapsURL=cfg.lat?('https://www.google.com/maps?q='+cfg.lat+','+cfg.lng):null;
+  const preview=cfg.lat?h('div',{class:'mc-locmap',onclick:ev=>{ev.stopPropagation();window.open(mapsURL,'_blank')}},
+    h('img',{src:tileURL(cfg.lat,cfg.lng),loading:'lazy',alt:''}),
+    h('span',{class:'attr'},'© OpenStreetMap')):null;
   const head=running?h('span',{class:'live'},h('i'),'مشاركة موقع مباشرة · باقي '+left+' دقيقة')
    :h('b',null,expired?'📍 مشاركة موقع (خلصت)':'📍 آخر موقع معروف (متوقفة)');
   const kids=[h('div',null,head),mp];
-  if(cfg.lat)kids.push(h('button',{class:'mc-more',onclick:ev=>{ev.stopPropagation();window.open('https://www.google.com/maps?q='+cfg.lat+','+cfg.lng,'_blank')}},'افتح الخريطة'));
+  if(preview)kids.push(preview);
+  if(cfg.lat)kids.push(h('button',{class:'mc-more',onclick:ev=>{ev.stopPropagation();window.open(mapsURL,'_blank')}},'افتح في الخرائط'));
   if(running&&m.sender_id===S.me.id)kids.push(h('button',{class:'mc-more',onclick:ev=>{ev.stopPropagation();stopLive(m.conversation_id,m.id)}},'إيقاف المشاركة'));
   return h('div',{class:'mc-loc'},...kids);
  }
@@ -441,7 +459,7 @@ function decorate(){
  QA('.msg',box).forEach(el=>{
   if(el.dataset.mcCard)return;
   const m=msgBy(el,cid);if(!m)return;
-  const card=cardFor(m);if(!card)return;
+  let card=null;try{card=cardFor(m)}catch(e){try{console.warn('card',e)}catch(_){}}if(!card)return;
   el.dataset.mcCard='1';
   el.replaceChildren(card,h('div',{class:'foot'},tm(m.created_at),m.sender_id===S.me.id&&tick(m,cid)));
  });

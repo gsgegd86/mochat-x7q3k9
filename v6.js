@@ -383,7 +383,7 @@ function sidePane(){
 }
 const _mount=window.mount;
 window.mount=function(...kids){
- const wide=window.matchMedia('(min-width:740px)').matches;
+ const wide=false; /* v36: single centred column everywhere (Amr: no split screen on the Tab A7) */
  const rh=(location.hash||'').replace(/^#/,'');
  const inChat=/^\/(c|info)\//.test(rh);
  if(!wide||!inChat||typeof S==='undefined'||!S.convs){

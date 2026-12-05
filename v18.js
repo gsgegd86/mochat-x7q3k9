@@ -72,6 +72,7 @@ function colorSheet(){
   info, prev,
   h('button',{class:'btn',onclick:()=>{applyColor(st);s.close()}},'حفظ'),
   opt('↩️','رجّع الافتراضي',()=>{localStorage.removeItem('mc_color');document.documentElement.style.cssText='';s.close();applyBest()})]);
+ try{s.classList.add('mc-livepreview')}catch(e){}
  paint();
 }
 
@@ -148,7 +149,11 @@ function schedSheet(cid){
  const opts=[5,15,30,60,180,720];
  const s=sheet([h('h3',null,'⏰ إرسال في وقت محدد'),
   h('div',{class:'note'},val?('هتتبعت: "'+val.slice(0,60)+'"'):'اكتب الرسالة الأول في الشات وبعدين اختار الوقت.'),
-  ...opts.map(m=>opt('⏱','بعد '+m+' دقيقة',()=>{if(!val)return toast('اكتب الرسالة الأول');addSched(cid,val,Date.now()+m*60000);if(ta){ta.value='';ta.style.height='auto'}s.close();buildComposer();saveDraft(cid,'')}))]);
+  ...opts.map(m=>opt('⏱','بعد '+m+' دقيقة',()=>{if(!val)return toast('اكتب الرسالة الأول');
+   addSched(cid,val,Date.now()+m*60000);
+   saveDraft(cid,'');
+   if(ta){clearTimeout(ta._dt);ta.value='';ta.style.height='auto'}
+   s.close();buildComposer();try{refreshView()}catch(e){}armSched()}))]);
 }
 function schedList(){
  const q=sched();
@@ -166,7 +171,19 @@ async function flush(){
  }
  saveSched(keep);
 }
-setInterval(flush,20000);window.addEventListener('online',()=>setTimeout(flush,1500));
+function armSched(){
+ try{
+  const q=sched();clearTimeout(window.__schedT);
+  if(!q.length)return;
+  const next=Math.min(...q.map(x=>x.at));
+  const d=Math.max(0,Math.min(next-Date.now(),2147000000));
+  window.__schedT=setTimeout(()=>{Promise.resolve(flush()).then(()=>armSched(),()=>armSched())},d+150);
+ }catch(e){}
+}
+window.MC_ARM_SCHED=armSched;
+setInterval(flush,20000);
+setTimeout(()=>{try{armSched()}catch(e){}},2500);
+window.addEventListener('online',()=>setTimeout(flush,1500));
 
 /* composer: add clock button */
 const _bc=window.buildComposer;

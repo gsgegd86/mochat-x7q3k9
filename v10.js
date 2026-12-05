@@ -1,7 +1,7 @@
 /* Mo Chat v10 — admin themes, contact rename, hidden admin/AI, story shine, announce, push tokens */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='36';window.MC_APP_VER=APP_VER;
+const APP_VER='37';window.MC_APP_VER=APP_VER;
 const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const HIDDEN=/^(moai|mo_ai|mo-ai|echo_bot|echo|support_bot)$/i;
 const isHidden=p=>!p||p.is_admin||HIDDEN.test(p.username||'');
@@ -26,11 +26,13 @@ const THEMES={
 };
 let curTheme='def';
 function applyThemeId(id){
- const t=THEMES[id]||THEMES.def;curTheme=id;
+ try{
+ const t=(THEMES&&THEMES[id])||(THEMES&&THEMES.def);if(!t||!t.v)return;curTheme=id;
  const prev=THEMES[curTheme]||THEMES.def;
  Object.keys(THEMES).forEach(k=>Object.keys(THEMES[k].v).forEach(p=>document.documentElement.style.removeProperty(p)));
  Object.entries(t.v).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));
  window.MC_THEME=id;
+ }catch(e){try{console.warn('theme',e)}catch(_){}}
 }
 async function loadTheme(){
  try{const{data}=await sb.from('app_settings').select('key,value').in('key',['theme','announce']);
@@ -169,4 +171,5 @@ if(_boot)window.boot=async function(){
 };
 if(document.readyState!=='loading'){applyAliases();loadTheme().then(()=>setTimeout(showAnnounce,1200));setTimeout(initPush,2500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadTheme()});
+window.MC_THEME_API={ids:Object.keys(THEMES),names:Object.fromEntries(Object.entries(THEMES).map(([k,t])=>[k,t.n])),apply:applyThemeId,set:setSetting,current:()=>curTheme};
 })();
