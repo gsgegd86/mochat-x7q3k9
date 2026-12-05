@@ -59,7 +59,10 @@ async function loadAll(){
   sb.from('stars').select('message_id'),sb.from('hidden_messages').select('message_id'),
   sb.from('contacts').select('contact_id'),sb.from('blocks').select('blocked_id')]);
  (allR.data||[]).forEach(m=>(S.members[m.conversation_id]??=[]).push(m));
- S.msgs={};(msR.data||[]).reverse().forEach(m=>(S.msgs[m.conversation_id]??=[]).push(m));
+ /* never wipe loaded messages because a fetch failed: a flaky network used to
+    empty every conversation and leave an open chat blank */
+ if(msR&&msR.error){try{console.warn('messages fetch failed',msR.error.message)}catch(e){}}
+ else{S.msgs={};(msR&&msR.data||[]).reverse().forEach(m=>(S.msgs[m.conversation_id]??=[]).push(m));}
  const ids=(msR.data||[]).map(m=>m.id);S.reacts={};
  if(ids.length){const{data:r}=await sb.from('reactions').select('*').in('message_id',ids);(r||[]).forEach(x=>(S.reacts[x.message_id]??=[]).push(x))}
  S.stars=new Set((stR.data||[]).map(x=>x.message_id));S.hidden=new Set((hdR.data||[]).map(x=>x.message_id));
