@@ -113,7 +113,7 @@ function addRow(){
 /* ---------- wiring ---------- */
 const _gate=window.lockGate;
 window.lockGate=async function(){
- try{ if(M.has()&&localStorage.getItem('mc_cred')){showGate();return} }catch(e){}
+ try{ if(M.has()&&(localStorage.getItem('mc_cred')||localStorage.getItem('mc_me'))){showGate();return} }catch(e){}
  if(_gate)return _gate.apply(this,arguments);
 };
 let away=false;
