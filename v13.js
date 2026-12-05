@@ -52,7 +52,7 @@ try{
  const L=LN();
  if(L&&L.addListener)L.addListener('localNotificationActionPerformed',a=>{try{
   const c=a&&a.notification&&a.notification.extra&&a.notification.extra.conversation_id;
-  if(c){loadAll().then(()=>go('/c/'+c))}
+  if(c){loadAll().then(()=>go('/c/'+c)).catch(()=>{})}
  }catch(e){}});
 }catch(e){}
 

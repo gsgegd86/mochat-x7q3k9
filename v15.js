@@ -91,6 +91,6 @@ setTimeout(boot,4000);
 
 /* open the chat when the service worker says so */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
- try{const cid=e.data&&e.data.mochat_open;if(cid){loadAll().then(()=>go('/c/'+cid))}}catch(_){}
+ try{const cid=e.data&&e.data.mochat_open;if(cid){loadAll().then(()=>go('/c/'+cid)).catch(()=>{})}}catch(_){}
 });
 })();

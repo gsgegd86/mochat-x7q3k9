@@ -299,7 +299,7 @@ function startLive(cid,min){
    if(error&&!/duplicate/i.test(error.message||'')){toast('تعذر بدء المشاركة: '+error.message);live=null;return}
    const arr=S.msgs[cid]||[];const i=arr.findIndex(x=>x.id===id);if(i>=0){arr[i]._pending=false;arr[i].created_at=arr[i].created_at||new Date().toISOString()}refreshView();
    startUpdates();
-  });
+  }).catch(()=>{});
   toast('المشاركة بدأت — هتقف لوحدها بعد '+min+' دقيقة');
  },err=>{toast('مش قادر أجيب موقعك: '+err.message);live=null},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
  function startUpdates(){

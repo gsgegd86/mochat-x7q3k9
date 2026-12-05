@@ -285,7 +285,7 @@ async function route(){
  if(r.startsWith('/info/'))return viewInfo(r.split('/')[2]);
  renderList();
 }
-window.addEventListener('hashchange',()=>{if(Rec.busy&&Rec.cid)saveVoiceDraft(Rec.cid).then(ok=>{if(ok)toast('اتحفظت مسودة الصوت')});route()});
+window.addEventListener('hashchange',()=>{if(Rec.busy&&Rec.cid)saveVoiceDraft(Rec.cid).then(ok=>{if(ok)toast('اتحفظت مسودة الصوت')}).catch(()=>{});route()});
 
 /* ---------- chat list ---------- */
 function renderList(soft){
@@ -311,7 +311,7 @@ function renderChat(cid){
  const sub=h('div',{class:'sub',id:'sub'});
  const head=h('div',{class:'top glass'},h('button',{class:'ibtn',onclick:()=>go('/'),'aria-label':'رجوع'},'➜'),h('div',{style:{display:'flex',alignItems:'center',gap:'10px',flex:1,minWidth:0,cursor:'pointer'},onclick:()=>go('/info/'+cid)},cAv(cid,'sm'),h('h1',null,title(cid),sub)),h('button',{class:'ibtn',onclick:()=>chatSearch(),'aria-label':'بحث في المحادثة'},'🔍'),h('button',{class:'ibtn',onclick:()=>go('/info/'+cid),'aria-label':'معلومات'},'ℹ️'));
  mount(!navigator.onLine&&h('div',{class:'off'},'أنت أوفلاين. الرسائل هتتبعت لما النت يرجع'),head,h('div',{id:'pinbox'}),h('div',{id:'sbar'}),c.disappearing_secs&&h('div',{class:'banner glass'},'⏳ الرسائل بتختفي بعد '+disLbl(c.disappearing_secs)),h('div',{class:'chat'},h('div',{class:'msgs',id:'msgs'}),h('div',{id:'replybox'}),h('div',{id:'mentions',class:'tabs'}),h('div',{id:'comp'})));
- buildComposer();renderMsgs(true);markRead(cid).then(()=>renderMsgs());
+ buildComposer();renderMsgs(true);markRead(cid).then(()=>renderMsgs()).catch(()=>{});
 }
 function msgBy(el,cid){const id=el&&el.getAttribute&&el.getAttribute('data-mid');if(!id)return null;return (S.msgs[cid]||[]).find(x=>x.id===id)}
 function albumize(box,cid){const kids=[...box.children];let i=0;
@@ -527,7 +527,7 @@ function viewAdd(){
  const found=p=>h('div',{class:'row glass'},av(p),h('div',{class:'grow'},h('div',{class:'t'},p.name||p.username),h('div',{class:'s'},'@'+p.username+(p.phone?' · '+p.phone+' (غير مؤكد)':''))),S.contacts.has(p.id)?h('span',{class:'chip'},'مضاف'):h('button',{class:'chip on addb',onclick:async e=>{await sb.from('contacts').insert({owner_id:S.me.id,contact_id:p.id});S.contacts.add(p.id);S.profiles[p.id]=p;toast('تمت الإضافة');viewAdd()}},'إضافة'),h('button',{class:'chip',onclick:async()=>{const{data}=await sb.rpc('start_dm',{other:p.id});await loadAll();go('/c/'+data)}},'شات'));
  const go1=h('button',{class:'btn',id:'findb',onclick:async()=>{res.replaceChildren();const{data,error}=await sb.rpc('find_user',{q:inp.value.trim()});if(error)return toast(error.message);if(!data.length)res.append(h('div',{class:'note',style:{textAlign:'center'}},'مفيش حد بالبيانات دي'));data.forEach(p=>{S.profiles[p.id]=p;res.append(found(p))})}},'بحث');
  mount(topbar('إضافة جهة اتصال',{back:'/contacts'}),h('div',{class:'scroll'},h('div',{class:'card glass'},inp,go1,h('div',{class:'note'},'اكتب رقم الشخص (بصيغة دولية) أو اسم المستخدم بتاعه.')),res,h('div',{class:'note'},'ناس ممكن تعرفهم'),sug));
- sb.from('profiles').select('*').neq('id',S.me.id).eq('banned',false).limit(8).then(({data})=>(data||[]).filter(p=>!S.contacts.has(p.id)).forEach(p=>{S.profiles[p.id]=p;sug.append(found(p))}));
+ sb.from('profiles').select('*').neq('id',S.me.id).eq('banned',false).limit(8).then(({data})=>{(data||[]).filter(p=>!S.contacts.has(p.id)).forEach(p=>{S.profiles[p.id]=p;sug.append(found(p))})}).catch(()=>{});
 }
 function viewNewGroup(){
  const sel=new Set();const name=h('input',{class:'inp',id:'gname',placeholder:'اسم المجموعة'});

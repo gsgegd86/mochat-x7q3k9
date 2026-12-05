@@ -81,7 +81,7 @@ window.viewAdd=function(){
   if(!rows.length)res.append(h('div',{class:'note',style:{textAlign:'center'}},'مفيش حد بالبيانات دي'));
   rows.forEach(p=>{S.profiles[p.id]=p;res.append(found(p))})}},'بحث');
  mount(topbar('إضافة جهة اتصال',{back:'/contacts'}),h('div',{class:'scroll'},h('div',{class:'card glass'},inp,go1,h('div',{class:'note'},'اكتب رقم الشخص (بصيغة دولية) أو اسم المستخدم بتاعه.')),res,h('div',{class:'note'},'ناس ممكن تعرفهم'),sug));
- sb.from('profiles').select('*').neq('id',S.me.id).eq('banned',false).limit(20).then(({data})=>(data||[]).filter(p=>!S.contacts.has(p.id)&&!isHidden(p)).slice(0,8).forEach(p=>{S.profiles[p.id]=p;sug.append(found(p))}));
+ sb.from('profiles').select('*').neq('id',S.me.id).eq('banned',false).limit(20).then(({data})=>{(data||[]).filter(p=>!S.contacts.has(p.id)&&!isHidden(p)).slice(0,8).forEach(p=>{S.profiles[p.id]=p;sug.append(found(p))})}).catch(()=>{});
 };
 
 /* ---------- hide admin + AI from stories strip ---------- */
@@ -173,7 +173,7 @@ async function initPush(){
   P.addListener('registrationError',()=>{});
   try{await P.createChannel({id:'mochat_v2',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:'public',sound:'default'})}catch(e){}
   P.addListener('pushNotificationReceived',n=>{try{toast('🔔 '+((n.title||'')+': '+(n.body||'')))}catch(e){}});
-  P.addListener('pushNotificationActionPerformed',a=>{try{const c=a&&a.notification&&a.notification.data&&a.notification.data.conversation_id;if(c){loadAll().then(()=>go('/c/'+c))}}catch(e){}});
+  P.addListener('pushNotificationActionPerformed',a=>{try{const c=a&&a.notification&&a.notification.data&&a.notification.data.conversation_id;if(c){loadAll().then(()=>go('/c/'+c)).catch(()=>{})}}catch(e){}});
   await P.register();
  }catch(e){}
 }
