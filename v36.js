@@ -73,4 +73,13 @@ apply();
 document.addEventListener('hashchange',apply);
 setTimeout(apply,1500);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+/* a new service worker taking over must not leave the open tab on old files */
+try{
+ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  try{if(sessionStorage.getItem('mc_sw_reloaded'))return;sessionStorage.setItem('mc_sw_reloaded','1')}catch(e){}
+  setTimeout(()=>{try{location.reload()}catch(e){}},200);
+ });
+}catch(e){}
+setTimeout(()=>{try{sessionStorage.removeItem('mc_sw_reloaded')}catch(e){}},20000);
+
 })();
