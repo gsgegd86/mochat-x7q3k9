@@ -12,7 +12,7 @@ async function setup(){
   let p=await L.checkPermissions();
   if(p.display!=='granted')p=await L.requestPermissions();
   if(p.display!=='granted')return;
-  try{await L.createChannel({id:'mochat_v2',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:1,sound:'default'})}catch(e){}
+  try{await L.createChannel({id:'mochat_v2',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:'public',sound:'default'})}catch(e){}
   ready=true;
   window.MC_LOCAL=1;
  }catch(e){window.MC_LOCAL=0}

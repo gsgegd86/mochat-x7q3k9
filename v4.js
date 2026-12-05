@@ -200,7 +200,7 @@ window.addEventListener('hashchange',()=>{if(/^#\/c\//.test(location.hash))$$('.
    PN.addListener('pushNotificationActionPerformed',a=>{const cid=a.notification&&a.notification.data&&a.notification.data.cid;if(cid)location.hash='/c/'+cid});
    let p=await PN.checkPermissions();
    if(p.receive!=='granted')p=await PN.requestPermissions();
-   if(p.receive==='granted'){try{await PN.createChannel({id:'msgs',name:'الرسائل',description:'رسائل Mo Chat',importance:5,visibility:1,vibration:true})}catch(e){}await PN.register()}
+   if(p.receive==='granted'){try{await PN.createChannel({id:'msgs',name:'الرسائل',description:'رسائل Mo Chat',importance:5,visibility:'public',vibration:true})}catch(e){}await PN.register()}
   }catch(e){window.MC_PUSH_ERR='FCM: '+((e&&e.message)||'')}
  }
  const _b=window.boot;

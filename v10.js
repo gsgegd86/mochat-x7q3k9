@@ -1,7 +1,7 @@
 /* Mo Chat v10 — admin themes, contact rename, hidden admin/AI, story shine, announce, push tokens */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='33';window.MC_APP_VER=APP_VER;
+const APP_VER='34';window.MC_APP_VER=APP_VER;
 const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const HIDDEN=/^(moai|mo_ai|mo-ai|echo_bot|echo|support_bot)$/i;
 const isHidden=p=>!p||p.is_admin||HIDDEN.test(p.username||'');
@@ -151,7 +151,7 @@ async function initPush(){
    try{await sb.from('device_tokens').upsert({user_id:S.me.id,token:t.value,platform:'android',updated_at:new Date().toISOString()})}catch(e){}
   });
   P.addListener('registrationError',()=>{});
-  try{await P.createChannel({id:'mochat_v2',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:1,sound:'default'})}catch(e){}
+  try{await P.createChannel({id:'mochat_v2',name:'Mo Chat',description:'رسايل Mo Chat',importance:5,visibility:'public',sound:'default'})}catch(e){}
   P.addListener('pushNotificationReceived',n=>{try{toast('🔔 '+((n.title||'')+': '+(n.body||'')))}catch(e){}});
   P.addListener('pushNotificationActionPerformed',a=>{try{const c=a&&a.notification&&a.notification.data&&a.notification.data.conversation_id;if(c){loadAll().then(()=>go('/c/'+c))}}catch(e){}});
   await P.register();

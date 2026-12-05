@@ -30,7 +30,8 @@ async function run(){
  try{
   if(!listenerOn){
    listenerOn=true;
-   P.addListener('progress',d=>{try{step(o,(mb(d.bytes)+' من '+mb(d.total)),d.percent||0)}catch(e){}});
+   try{P.addListener('progress',d=>{try{step(o,(mb(d.bytes)+' من '+mb(d.total)),d.percent||0)}catch(e){}})}
+   catch(e){}   /* a progress listener is optional: never let it block the download */
   }
   step(o,'بدأ التنزيل...',0);
   let r=await P.download({url:APK,fileName:'mochat-update.apk'});
@@ -53,8 +54,9 @@ async function run(){
    step(o,'اسمح لـ Mo Chat بتثبيت التطبيقات من الإعدادات اللي فتحناها، وبعدين دوس "كمّل التسطيب".',100);
    o.act.replaceChildren(h('button',{class:'btn',onclick:()=>install(P,window.__mcPath||'',o)},'كمّل التسطيب'));
   }else{
-   step(o,'حصلت مشكلة: '+msg,0);
+   step(o,'التنزيل جوه التطبيق مش ماشي ('+msg+') — بننزّله من المتصفح',0);
    o.act.replaceChildren(h('button',{class:'btn sec',onclick:()=>{o.s.remove();window.open(APK,'_blank')}},'نزّل من المتصفح بدل كده'));
+   try{setTimeout(()=>{try{window.open(APK,'_blank')}catch(_){}},900)}catch(_){}
   }
  }
 }

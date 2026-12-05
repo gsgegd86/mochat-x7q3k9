@@ -31,7 +31,7 @@ async function channels(){
  if(!isNative())return;
  for(const k of Object.keys(CH)){
   const [id,sound]=CH[k];
-  const o={id:id,name:'Mo Chat · '+label('notify',k),description:'نغمة إشعارات Mo Chat',importance:5,visibility:1};
+  const o={id:id,name:'Mo Chat · '+label('notify',k),description:'نغمة إشعارات Mo Chat',importance:5,visibility:'public'};
   if(sound)o.sound=sound;
   try{const L=LN();if(L&&L.createChannel)await L.createChannel(o)}catch(e){}
   try{const P=PN();if(P&&P.createChannel)await P.createChannel(o)}catch(e){}
