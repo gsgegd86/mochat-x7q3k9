@@ -113,14 +113,14 @@ function addRow(){
 /* ---------- wiring ---------- */
 const _gate=window.lockGate;
 window.lockGate=async function(){
- try{ if(M.has()){showGate();return} }catch(e){}
+ try{ if(M.has()&&localStorage.getItem('mc_cred')){showGate();return} }catch(e){}
  if(_gate)return _gate.apply(this,arguments);
 };
 let away=false;
 document.addEventListener('visibilitychange',function(){
  try{
   if(document.visibilityState==='hidden'){away=true;return}
-  if(away&&document.visibilityState==='visible'&&M.has()){
+  if(away&&document.visibilityState==='visible'&&M.has()&&localStorage.getItem('mc_cred')){
    away=false;
    if(!document.querySelector('.pinLock'))showGate();
   }
