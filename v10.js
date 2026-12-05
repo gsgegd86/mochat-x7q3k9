@@ -98,7 +98,9 @@ function showAnnounce(){
  if(location.hash&&location.hash!=='#/'&&location.hash!=='')return;
  const sc=Q('.scroll');if(!sc||Q('.annbar',sc))return;
  if(localStorage.getItem('mc_ann')===String(a.at||a.text))return;
- const bar=h('div',{class:'annbar glass'},h('div',{class:'grow'},h('b',null,'📢 إعلان من Mo Chat'),h('span',null,a.text)),
+ const inner=h('div',{class:'grow'},h('b',null,'📢 إعلان من Mo Chat'),h('span',null,a.text));
+ if(a.url)inner.append(h('a',{href:a.url,rel:'noopener',target:/^https?:/.test(a.url)?'_blank':null,style:{display:'inline-block',marginTop:'6px',fontSize:'12.5px',fontWeight:'700',color:'var(--acc)',textDecoration:'none',borderBottom:'1px solid currentColor',paddingBottom:'1px'}},a.label||'افتح'));
+ const bar=h('div',{class:'annbar glass'},inner,
   h('button',{'aria-label':'إغلاق',onclick:()=>{localStorage.setItem('mc_ann',String(a.at||a.text));bar.remove()}},'✕'));
  sc.prepend(bar);
 }
@@ -124,7 +126,9 @@ function themePicker(){
 }
 function announceSheet(){
  const ta=h('textarea',{class:'inp',rows:3,placeholder:'نص الإعلان اللي هيظهر لكل المستخدمين'});
- const s=sheet([h('h3',null,'📢 إشعار جماعي'),ta,h('button',{class:'btn',onclick:()=>{const t=ta.value.trim();if(!t)return toast('اكتب النص');setSetting('announce',{text:t,at:Date.now()});s.close()}},'نشر'),opt('🗑️','إلغاء الإعلان الحالي',()=>{setSetting('announce',{text:'',at:Date.now()});s.close()})]);
+ const lu=h('input',{class:'inp',type:'url',placeholder:'لينك اختياري (https://…)',style:{marginTop:'8px'}});
+ const ll=h('input',{class:'inp',type:'text',placeholder:'نص الزرار (اختياري) — مثال: افتح',style:{marginTop:'8px'}});
+ const s=sheet([h('h3',null,'📢 إشعار جماعي'),h('div',{class:'note'},'بيظهر لكل الناس مرة واحدة، وفيه إعلان واحد بس في نفس الوقت.'),ta,lu,ll,h('button',{class:'btn',onclick:()=>{const t=ta.value.trim();if(!t)return toast('اكتب النص');const url=(lu.value||'').trim();const label=(ll.value||'').trim();if(url&&!/^https?:\/\//.test(url))return toast('اللينك لازم يبدأ بـ http');setSetting('announce',{text:t,url:url||null,label:label||null,at:Date.now()});s.close()}},'نشر'),opt('🗑️','إلغاء الإعلان الحالي',()=>{setSetting('announce',{text:'',at:Date.now()});s.close()})]);
 }
 const _viewAdmin=window.viewAdmin;
 if(_viewAdmin)window.viewAdmin=async function(){

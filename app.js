@@ -573,7 +573,7 @@ function viewSettings(){
 function viewSettingsSub(k){
  const st=S.settings;
  if(k==='security')return mount(topbar('الأمان والخصوصية',{back:'/settings'}),h('div',{class:'scroll'},
-  srow('👆','قفل التطبيق بالبصمة','يطلب البصمة أو قفل الجهاز عند الفتح',sw(!!st.lock,async v=>{if(v){const ok=await enrollLock();if(!ok){toast('الجهاز مش بيدعم القفل ده');st.lock=false;route();return}}else localStorage.removeItem('mc_cred');st.lock=v;saveSettings()})),
+  srow('👆','قفل التطبيق بالبصمة','للأجهزة اللي فيها بصمة أو قفل شاشة',sw(!!st.lock,async v=>{if(v){const ok=await enrollLock();if(!ok){toast('الجهاز مش بيدعم القفل ده');st.lock=false;route();return}}else localStorage.removeItem('mc_cred');st.lock=v;saveSettings()})),
  (()=>{const drop=()=>{document.querySelectorAll('.scroll .row').forEach(r=>{if(/قفل التطبيق بالبصمة/.test(r.innerText))r.remove()})};try{if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{if(!ok)drop()}).catch(()=>{})}else setTimeout(drop,50)}catch(e){}return null})(),
   srow('🙈','إخفاء آخر ظهور','',sw(S.me.hide_last_seen,async v=>{S.me.hide_last_seen=v;await sb.from('profiles').update({hide_last_seen:v}).eq('id',S.me.id)})),
   srow('🔕','إخفاء محتوى الإشعارات','',sw(st.hideNotif,v=>{st.hideNotif=v;saveSettings()})),
