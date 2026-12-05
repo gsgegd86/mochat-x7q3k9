@@ -234,10 +234,11 @@ function diagSheet(){
  const s=sheet([h('h3',null,'التشخيص'),
   h('div',{class:'note'},'آخر 20 خطأ اتسجلوا على الجهاز ده بس، ومش بيتبعتوا لأي مكان.'),
   body,
-  h('button',{class:'btn',onclick:async()=>{
-    const t=diagText();
-    try{await navigator.clipboard.writeText(t);toast('اتنسخ ✓')}
-    catch(_){try{const ta=h('textarea',{style:{position:'fixed',opacity:'0'}});ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('اتنسخ ✓')}catch(__){toast('مقدرناش ننسخ')}}
+  h('button',{class:'btn',onclick:()=>{
+    const t=diagText();let done=false;
+    const ok=()=>{if(done)return;done=true;toast('اتنسخ ✓')};
+    const fb=()=>{if(done)return;try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');ta.remove();r?ok():toast('مقدرناش ننسخ — اختار النص وانسخه بإيدك')}catch(e){toast('مقدرناش ننسخ — اختار النص وانسخه بإيدك')}};
+    try{const pr=navigator.clipboard&&navigator.clipboard.writeText(t);if(pr&&pr.then){pr.then(ok,fb);setTimeout(()=>{if(!done)fb()},700)}else fb()}catch(e){fb()}
    }},'انسخ الكل'),
   opt('🗑','امسح الكل',()=>{try{localStorage.removeItem('mc_errs')}catch(e){};fill();toast('اتمسح')})]);
  fill();
