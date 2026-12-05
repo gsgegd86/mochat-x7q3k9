@@ -128,7 +128,7 @@ window.shareSheet=function(){const link=location.origin+location.pathname;const 
  h('div',{class:'note'},'الرابط ده مؤقت لحد ما التطبيق يتنشر.')])};
 
 /* ----- stories ----- */
-async function loadStories(){const{data}=await sb.from('stories').select('*').order('created_at');S.stories=data||[];const{data:v}=await sb.from('story_views').select('story_id').eq('user_id',S.me.id);S.seenStories=new Set((v||[]).map(x=>x.story_id));await loadProfiles(S.stories.map(x=>x.user_id))}
+async function loadStories(){const{data}=await sb.from('stories').select('*').order('created_at');S.stories=(data||[]).filter(x=>{const t=new Date(x.created_at).getTime();return isFinite(t)&&Date.now()-t<864e5});const{data:v}=await sb.from('story_views').select('story_id').eq('user_id',S.me.id);S.seenStories=new Set((v||[]).map(x=>x.story_id));await loadProfiles(S.stories.map(x=>x.user_id))}
 const storyGroups=()=>{const g={};S.stories.forEach(s=>(g[s.user_id]??=[]).push(s));return g};
 const BGS=['linear-gradient(135deg,#7b6cf6,#4cc9f0)','linear-gradient(135deg,#ff6b9a,#ffb36b)','linear-gradient(135deg,#2bb673,#00b8d9)','linear-gradient(135deg,#1d1b3a,#6c5ce7)'];
 function storyStrip(){const g=storyGroups();const mine=g[S.me.id];const ring=(uid)=>(g[uid]||[]).every(s=>S.seenStories.has(s.id)||s.user_id===S.me.id)?'3px solid #b8b6d3':'3px solid var(--acc)';
