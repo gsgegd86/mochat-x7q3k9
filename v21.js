@@ -368,6 +368,20 @@ if(_viewAdmin)window.viewAdmin=async function(){
    if(box&&(S.cur.tab||'dash')==='dash'&&admCount>0&&!Q('#mc-admbar',box)){
     const bar=h('div',{class:'mc-adminbar',id:'mc-admbar'},'🚩 عندك '+admCount+' بلاغ مفتوح — دوس "البلاغات" للمراجعة');
     box.prepend(bar);
+   }
+   if(box&&S.cur.tab==='reports'){
+    const{data:reps}=await sb.from('reports').select('id,reported_id').order('created_at',{ascending:false}).limit(50);
+    const cards=QA('.card.glass',box).filter(c=>!c.closest('#v11reps'));
+    (reps||[]).forEach((r,i)=>{
+     const c=cards[i];if(!c||c.querySelector('[data-acc]'))return;
+     const btn=h('button',{class:'chip','data-acc':'1',onclick:async ev=>{
+      ev.stopPropagation();
+      try{const{data:u}=await sb.from('profiles').select('*').eq('id',r.reported_id).maybeSingle();
+       if(u&&window.userSheet)userSheet(u);else toast('مش لاقي الحساب')}catch(e){toast('تعذر فتح الحساب')}
+     }},'👤 الحساب');
+     const row=[...c.querySelectorAll('div')].find(d=>d.style&&d.style.display==='flex'&&d.style.gap);
+     (row||c).append(btn);
+    });
    }}
  }catch(e){}
  return r;
