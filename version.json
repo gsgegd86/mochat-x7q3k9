@@ -1,1 +1,6 @@
-{"version": 34, "apk": "https://gsgegd86.github.io/mochat-x7q3k9/mochat.apk", "size": 5280765, "notes": "إصلاح التحديث من جوه التطبيق (كان بيفشل على أندرويد 14) + قنوات الإشعارات بالأصوات + النسخة السابقة كاملة"}
+{
+ "version": 35,
+ "apk": "https://gsgegd86.github.io/mochat-x7q3k9/mochat.apk",
+ "size": 5423391,
+ "notes": "v35: live-location safety (one share at a time, hard window, stop really stops, honest card)"
+}

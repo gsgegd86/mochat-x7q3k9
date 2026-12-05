@@ -226,7 +226,14 @@ function adoptStyle(cfg){
 }
 
 /* ================= 9. live location ================= */
-let live=null; /* {cid,id,exp,timer,watch} */
+let live=null; /* {cid,id,exp,timer,expT,watch} — one session at a time, memory only */
+function clearLive(){
+ if(!live)return;
+ try{clearInterval(live.timer)}catch(e){}
+ try{clearTimeout(live.expT)}catch(e){}
+ try{if(live.watch!=null)navigator.geolocation.clearWatch(live.watch)}catch(e){}
+ live=null;
+}
 function liveActive(cid){
  try{return vis(cid).some(m=>m.sender_id===S.me.id&&typeof m.body==='string'&&m.body.startsWith(LOC_TAG))}catch(e){return false}
 }
@@ -238,9 +245,11 @@ function locSheet(cid){
   ...[15,30,60].map(min=>opt('⏱','مشاركة '+min+' دقيقة',()=>{s.close();startLive(cid,min)}))]);
 }
 function startLive(cid,min){
+ if(live&&live.exp>Date.now())return toast('فيه مشاركة موقع شغالة دلوقتي — أوقفها الأول');
+ clearLive();
  const id=crypto.randomUUID(),exp=Date.now()+min*60000;
  const payload=()=>({lat:live&&live.last?live.last.lat:null,lng:live&&live.last?live.last.lng:null,exp,min});
- live={cid,id,exp,last:null,timer:null,watch:null};
+ live={cid,id,exp,last:null,timer:null,expT:null,watch:null};
  navigator.geolocation.getCurrentPosition(p=>{
   live.last={lat:p.coords.latitude,lng:p.coords.longitude};
   const row={id,conversation_id:cid,sender_id:S.me.id,kind:'text',body:LOC_TAG+JSON.stringify({lat:live.last.lat,lng:live.last.lng,exp,min}),view_once:false,file_size:null,mime:null,media_url:null,duration:null,reply_to:null,mentions:[],forwarded:false,expires_at:null};
@@ -254,8 +263,10 @@ function startLive(cid,min){
  },err=>{toast('مش قادر أجيب موقعك: '+err.message);live=null},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
  function startUpdates(){
   try{live.watch=navigator.geolocation.watchPosition(p=>{live.last={lat:p.coords.latitude,lng:p.coords.longitude}},()=>{},{enableHighAccuracy:true,maximumAge:20000})}catch(e){}
+  live.expT=setTimeout(()=>{if(live&&live.id===id)stopLive(cid,id)},Math.max(0,exp-Date.now())+300);
   live.timer=setInterval(async()=>{
-   if(!live||Date.now()>live.exp){stopLive(cid,id);return}
+   if(!live||live.id!==id){clearLive();return}
+   if(Date.now()>live.exp){stopLive(cid,id);return}
    if(!live.last)return;
    const body=LOC_TAG+JSON.stringify({lat:live.last.lat,lng:live.last.lng,exp,min});
    try{await sb.from('messages').update({body}).eq('id',id);const arr=S.msgs[cid]||[];const i=arr.findIndex(x=>x.id===id);if(i>=0){arr[i].body=body;refreshView()}}catch(e){}
@@ -263,7 +274,8 @@ function startLive(cid,min){
  }
 }
 async function stopLive(cid,id){
- try{if(live){clearInterval(live.timer);try{live.watch!=null&&navigator.geolocation.clearWatch(live.watch)}catch(e){}live=null}}catch(e){}
+ clearLive();   /* stops the watcher, the interval and the expiry timer */
+
  try{
   const arr=S.msgs[cid]||[];const m=arr.find(x=>x.id===id);
   if(m){let cfg={};try{cfg=JSON.parse((m.body||'').replace(LOC_TAG,''))}catch(e){}
@@ -408,12 +420,16 @@ function cardFor(m){
  }
  if(m.body.startsWith(LOC_TAG)||m.body.startsWith(LOCSTOP_TAG)){
   let cfg={};try{cfg=JSON.parse(m.body.replace(m.body.startsWith(LOC_TAG)?LOC_TAG:LOCSTOP_TAG,''))}catch(e){}
-  const stopped=m.body.startsWith(LOCSTOP_TAG)||(cfg.exp&&cfg.exp<Date.now());
+  const running=!!(live&&live.id===m.id&&live.exp>Date.now());
+  const expired=!!(cfg.exp&&cfg.exp<Date.now());
+  const stopped=m.body.startsWith(LOCSTOP_TAG)||expired||!running;
   const left=cfg.exp?Math.max(0,Math.round((cfg.exp-Date.now())/60000)):0;
   const mp=h('div',{class:'mp'},'📍',h('span',(cfg.lat?cfg.lat.toFixed(5)+', '+cfg.lng.toFixed(5):'موقعك')));
-  const kids=[h('div',null,stopped?h('b',null,'📍 مشاركة موقع (خلصت)'):h('span',{class:'live'},h('i'),'مشاركة موقع مباشرة · باقي '+left+' دقيقة')),mp];
+  const head=running?h('span',{class:'live'},h('i'),'مشاركة موقع مباشرة · باقي '+left+' دقيقة')
+   :h('b',null,expired?'📍 مشاركة موقع (خلصت)':'📍 آخر موقع معروف (متوقفة)');
+  const kids=[h('div',null,head),mp];
   if(cfg.lat)kids.push(h('button',{class:'mc-more',onclick:ev=>{ev.stopPropagation();window.open('https://www.google.com/maps?q='+cfg.lat+','+cfg.lng,'_blank')}},'افتح الخريطة'));
-  if(!stopped&&m.sender_id===S.me.id)kids.push(h('button',{class:'mc-more',onclick:ev=>{ev.stopPropagation();stopLive(m.conversation_id,m.id)}},'إيقاف المشاركة'));
+  if(running&&m.sender_id===S.me.id)kids.push(h('button',{class:'mc-more',onclick:ev=>{ev.stopPropagation();stopLive(m.conversation_id,m.id)}},'إيقاف المشاركة'));
   return h('div',{class:'mc-loc'},...kids);
  }
  return null;
@@ -515,5 +531,11 @@ if(_route)window.route=function(){
  try{setTimeout(()=>{paintBg();bindViewer();paintAdminBadge()},60)}catch(e){}
  return r;
 };
-window.MC_V21={privacySheet,fontSheet2,bubbleSheet,wallCtl,pickWall,exportPDF,pdfHTML,shareStyle,locSheet,stopLive,openViewer,applyFont2,applyBubble,myStyle};
+window.addEventListener('beforeunload',()=>{try{clearLive()}catch(e){}});
+const _bootLoc=window.boot;
+if(_bootLoc)window.boot=async function(){
+ try{clearLive()}catch(e){}   /* a reload never resumes a share */
+ return _bootLoc.apply(this,arguments);
+};
+window.MC_V21={clearLive,liveState:()=>live?{cid:live.cid,exp:live.exp,hasWatch:live.watch!=null}:null,privacySheet,fontSheet2,bubbleSheet,wallCtl,pickWall,exportPDF,pdfHTML,shareStyle,locSheet,startLive,stopLive,openViewer,applyFont2,applyBubble,myStyle};
 })();
