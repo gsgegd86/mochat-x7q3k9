@@ -32,6 +32,8 @@ async function build(){
  const row=h('div',{class:'row glass',id:'updRow'},h('div',{style:'font-size:22px'},newer?'⬇️':'✅'),h('div',{class:'grow'},h('div',{class:'t'},'تحديث التطبيق'),h('div',{class:'s'},sub)),right);
  if(newer)row.onclick=()=>{try{window.open(remote.apk||(SITE+'mochat.apk'),'_blank')}catch(e){}};
  sc.append(row);
+ /* the old static APK row is superseded by this one */
+ [...sc.querySelectorAll('.row')].forEach(r=>{if(r.id!=='updRow'&&/نزّل تطبيق Mo Chat|نزّل تطبيق MoChat/.test(r.innerText))r.remove()});
 }
 
 function tryAdd(){
