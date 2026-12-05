@@ -30,6 +30,26 @@
 <link rel="stylesheet" href="v6.css">
 <link rel="stylesheet" href="v7.css">
 <link rel="stylesheet" href="v8.css">
+<script>
+/* v39 native shell: inside the APK, load the live site so content updates itself.
+   Offline, or if the site does not answer quickly, the bundled copy below is used. */
+(function(){
+ try{
+  var C=window.Capacitor;
+  if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+  if(location.search.indexOf('local=1')>=0)return;
+  if(!navigator.onLine)return;
+  var REMOTE='https://gsgegd86.github.io/mochat-x7q3k9/?from=app';
+  var done=false;
+  var go=function(){ if(done)return; done=true; location.replace(REMOTE); };
+  try{
+   var ctl=new AbortController(); var t=setTimeout(function(){try{ctl.abort()}catch(e){}},2500);
+   fetch('https://gsgegd86.github.io/mochat-x7q3k9/version.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal})
+     .then(function(r){clearTimeout(t); if(r.ok)go();}).catch(function(){clearTimeout(t)});
+  }catch(e){}
+ }catch(e){}
+})();
+</script>
 </head>
 <body>
 <div id="splash"><div class="lg">Mo</div><div class="nm">Mo Chat</div><div class="bar"><i></i></div></div>

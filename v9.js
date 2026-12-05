@@ -1,7 +1,7 @@
 /* Mo Chat v9 — honest notification row + in-app update check + app version */
 (function(){
 const Q=(s,r=document)=>r.querySelector(s),QA=(s,r=document)=>[...r.querySelectorAll(s)];
-const APP_VER='38';
+const APP_VER='39';
 window.MC_APP_VER=APP_VER;
 const APK='https://gsgegd86.github.io/mochat-x7q3k9/mochat.apk';
 const VURL=()=>window.MC_VURL||'https://gsgegd86.github.io/mochat-x7q3k9/version.json';
@@ -54,22 +54,9 @@ if(_vs)window.viewSettings=function(){
 
 /* ---------- update check ---------- */
 async function checkUpdate(force){
- try{
-  const r=await fetch(VURL()+(VURL().includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)return;
-  const v=await r.json();
-  const srv=parseInt(v.version||v.v||0,10);
-  if(!srv||srv<=parseInt(APP_VER,10))return;
-  if(!force&&localStorage.getItem('mc_upd')===String(srv))return;
-  if(Q('#v9upd'))return;
-  QA('.inst').forEach(e=>e.remove());
-  const s=sheet([
-   h('h3',null,'فيه تحديث جديد ✨'),
-   h('div',{class:'note'},'نسخة جديدة من Mo Chat ('+srv+') جاهزة. نزّلها وسطّبها — بياناتك ومحادثاتك بتفضل زي ما هي.'),
-   h('a',{class:'v8apk',href:v.apk||APK,download:'MoChat.apk',rel:'noopener',onclick:()=>{try{localStorage.setItem('mc_upd',String(srv))}catch(e){};setTimeout(()=>s.close(),400)}},'⬇️ نزّل التحديث وسطّبه'),
-   opt('⏰','بعدين',()=>{try{localStorage.setItem('mc_upd',String(srv))}catch(e){};s.close()})
-  ]);
- }catch(e){}
+ /* v39: no update nag. Content arrives from the site on its own (the APK shell loads the live site),
+    so the only thing left here is quietly asking the service worker to refresh. */
+ try{ if('serviceWorker' in navigator){ const r=await navigator.serviceWorker.getRegistration(); if(r)r.update(); } }catch(e){}
 }
 window.mcCheckUpdate=checkUpdate;
 setTimeout(()=>checkUpdate(false),6000);
